@@ -127,7 +127,7 @@ button,input{font:inherit;color:inherit}
 
 <main class="scene" id="scene">
   <h1 class="sr-only">drop</h1>
-  <div class="count" id="count" aria-live="polite">naljepnice 0/7</div>
+  <div class="count" id="count" aria-live="polite"></div>
 
   <div class="stage">
     <div class="tilt" id="tilt">
@@ -241,7 +241,7 @@ button,input{font:inherit;color:inherit}
   function discover(id) {
     if (found.has(id)) return false;
     found.add(id); saveFound();
-    toast(id === 'collect' ? 'kolekcija kompletna ✦' : 'tajna pronađena: ' + SECRETS[id] + ' (' + found.size + '/5)');
+    if (id === 'collect') toast('kolekcija kompletna ✦');
     return true;
   }
 
@@ -257,7 +257,7 @@ button,input{font:inherit;color:inherit}
   });
   function paintCount() {
     const n = stks.filter(s => s.classList.contains('placed')).length;
-    countEl.textContent = 'naljepnice ' + n + '/7';
+    countEl.textContent = '';
     countEl.classList.toggle('has', n > 0); countEl.classList.toggle('all', n === 7);
     if (n === 7 && discover('collect')) { sheet.classList.add('holo'); rainStickers(rain, 30); }
   }
