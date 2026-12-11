@@ -4,6 +4,8 @@ Jedna statična stranica: iPhone na crnoj pozadini (okvir, Dynamic Island, statu
 zaključani ekran s widgetima i obavijestima). Posjetitelj "očisti" obavijesti i na kraju ostane
 jedna: **"Prvi drop stiže uskoro."** s poljem za e-mail. Na mobitelu okvira nema, ekran je puni.
 
+Obavijesti su napisane kao prave: grupirane poruke (stack koji se otvara dodirom, "Prikaži manje"), Mail s podnaslovom, banka, dostava, kalendar, vrijeme... Vremena se sama osvježavaju ("sad", "2 min", "1 h"), a nekoliko sekundi nakon učitavanja stigne nova poruka. Geometrija kartica (radijus 24, razmaci, tipografija) usklađena je s iOS komponentama iz Framework7 i Konsta UI.
+
 Što radi: swipe ulijevo na obavijesti (Opcije / Očisti), ⓧ → "Očisti sve", povlačenje s dna
 otključava (Face ID animacija) na početni zaslon s aplikacijama, a aplikacija **drop** s
 bedžem "1" otvara istu prijavu. Control Center (klik na signal/wifi ili povlačenje

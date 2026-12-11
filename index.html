@@ -166,19 +166,32 @@ button{cursor:pointer}
 .list>li.collapse{grid-template-rows:0fr;margin-bottom:0}
 .acts{position:absolute;right:0;top:0;bottom:0;display:none;gap:6px;width:152px;z-index:0}
 .reveal .acts{display:flex}
-.acts button{flex:1;border:0;border-radius:20px;font:600 14px/1.1 var(--sf);color:#fff}
+.acts button{flex:1;border:0;border-radius:24px;font:600 14px/1.1 var(--sf);color:#fff}
 .acts .opt{background:#5b5b60}.acts .clr{background:#ff453a}
-.n{position:relative;z-index:1;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 14px;border-radius:22px;touch-action:pan-y;cursor:grab;
-  background:var(--glass);backdrop-filter:blur(34px) saturate(1.8);-webkit-backdrop-filter:blur(34px) saturate(1.8);
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);transition:translate .32s cubic-bezier(.2,1.1,.4,1),opacity .3s,scale .15s}
-.n.drag{transition:none;cursor:grabbing}
-.n.press{scale:.98}
-.ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:9.5px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.sw{position:relative;z-index:1;min-height:0;overflow:hidden;border-radius:24px;touch-action:pan-y;cursor:grab;transition:translate .32s cubic-bezier(.2,1.1,.4,1),opacity .3s,scale .15s}
+.sw.drag{transition:none;cursor:grabbing}
+.sw.press{scale:.985}
+.n{position:relative;display:flex;gap:11px;padding:13px 14px;border-radius:24px;
+  background:var(--glass);backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.stack{display:flex;flex-direction:column;gap:6px;position:relative;isolation:isolate}
+.stack.col .n:not(:first-child){display:none}
+.stack.col{margin-bottom:13px}
+.stack.col::before,.stack.col::after{content:"";position:absolute;z-index:-1;height:18px;border-radius:0 0 24px 24px;background:rgba(66,66,72,.42)}
+.stack.col::before{left:10px;right:10px;bottom:-6px}
+.stack.col::after{left:20px;right:20px;bottom:-12px;background:rgba(66,66,72,.24)}
+.stack:not(.col) .n+.n{animation:cardIn2 .35s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cardIn2{from{opacity:0;translate:0 -14px;scale:.97}}
+.n.fresh{animation:fresh .7s cubic-bezier(.2,1.2,.3,1)}
+@keyframes fresh{from{translate:0 -36px;opacity:0;scale:.94}}
+.less{display:block;margin:8px auto 2px;border:0;border-radius:16px;padding:8px 15px;background:rgba(255,255,255,.2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);font:600 13px/1 var(--sf)}
+.ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:9.5px;margin-top:1px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
 .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tx{min-width:0;flex:1}
 .tx .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .tx .t{margin:0;font:600 15px/1.25 var(--sf)}
 .tx time{font:400 13px/1 var(--sf);color:rgba(255,255,255,.55);flex:none}
+.tx .st{margin:1px 0 0;font:600 15px/1.28 var(--sf)}
 .tx .b{margin:1px 0 0;font:400 15px/1.28 var(--sf);color:rgba(255,255,255,.92);text-wrap:pretty}
 .tx .rep{margin:9px 0 0;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.92);color:#000;font:500 14px/1.3 var(--sf);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 
@@ -321,7 +334,7 @@ button{cursor:pointer}
 .priv{flex:0 0 100%;margin:8px 4px 0;font:400 12px/1.35 var(--sf);color:rgba(255,255,255,.5)}
 .list>li{animation:liIn .55s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*70ms + 150ms)}
 @keyframes liIn{from{opacity:0;translate:0 26px}}
-.n.nudge{animation:nudge .9s cubic-bezier(.3,.7,.3,1)}
+.sw.nudge{animation:nudge .9s cubic-bezier(.3,.7,.3,1)}
 @keyframes nudge{0%,100%{translate:0 0}35%{translate:-34px 0}60%{translate:-30px 0}}
 .cbtn.pulse{animation:cpulse 1s ease-in-out 2}
 @keyframes cpulse{50%{background:rgba(255,255,255,.4)}}
@@ -373,6 +386,11 @@ button{cursor:pointer}
 </defs></svg>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="x-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="x-box" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></symbol>
+  <symbol id="x-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="x-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 1 1 .8-7.9A5 5 0 0 1 17.5 9 3.5 3.5 0 0 1 17 16"/><path d="M9 18.5l-1 2M13 18.5l-1 2M17 18.5l-1 2"/></symbol>
+  <symbol id="x-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17" r="1"/></symbol>
   <symbol id="x-sig" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></symbol>
   <symbol id="x-wifi" viewBox="0 0 17 12"><path d="M8.5 11.2 6.3 8.7a3.2 3.2 0 0 1 4.4 0z"/><path d="M3.9 6.4a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0zM1.4 3.8a10.2 10.2 0 0 1 14.2 0L14.3 5.2a8.3 8.3 0 0 0-11.6 0z"/></symbol>
   <symbol id="x-plane" viewBox="0 0 24 24"><path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1l-2 1.5v1.4l3.5-1 3.5 1v-1.4l-2-1.5v-4.1z" fill="currentColor" stroke="none"/></symbol>
@@ -653,7 +671,7 @@ button{cursor:pointer}
   const p2 = n => String(n).padStart(2, '0');
   function tick() {
     const d = new Date(), hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
-    const ds = cap(new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d));
+    const ds = new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
     dateEl.textContent = ds;
     $('#st-time').textContent = hm; $('#sl-t').textContent = hm; $('#sl-d').textContent = ds;
     if (!clockOverride) timeEl.innerHTML = '<button type="button" id="clock-btn" aria-label="Vrijeme">' + hm + '</button>';
@@ -686,27 +704,46 @@ button{cursor:pointer}
 
   /* ---- notifications ---- */
   const NOTIFS = [
-    { app: 'Feed', c: ['#ff6b81', '#e63a5a'], i: 'heart', b: 'marko.k, ana i još 45 drugih su ti lajkali objavu.', when: 'sad' },
-    { app: 'Stories', c: ['#a87bff', '#6d47e6'], i: 'ring', b: 'marko.k je objavio story.', when: '2 min' },
-    { app: 'Screen Time', c: ['#ffb340', '#f08400'], i: 'hour', b: 'Tvoj tjedni izvještaj je spreman. Prosječno 7 h 42 min dnevno, 31% više nego prošli tjedan.', when: '5 min' },
-    { app: 'Streak', c: ['#ff8a3d', '#f04e00'], i: 'flame', b: 'Tvoj niz od 312 dana nestaje za 1 sat!', when: '12 min' },
-    { app: 'Clips', c: ['#34d3e6', '#0a9fc0'], i: 'play', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
-    { app: 'Mail', c: ['#4aa3ff', '#1c6ef2'], i: 'mail', b: 'Rasprodaja završava večeras u ponoć. 1.843 nepročitane poruke.', when: '1 h' },
-    { app: 'Mama', c: ['#5be07a', '#1fb83d'], i: 'chat', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
-    { app: 'Podsjetnik', c: ['#ff6a5f', '#e5382b'], i: 'bell', b: 'Izaći van', when: '3 h' }
+    { grp: 'Poruke', c: ['#5be07a', '#1fb83d'], i: 'i-chat', items: [
+      { t: 'Marko', b: 'jesi vidio šta je Ivana objavila 😂', ago: 1 },
+      { t: 'Marko', b: 'gdje si', ago: 3 },
+      { t: 'Mama', b: 'Jesi živ? Nazovi me kad možeš.', ago: 64, mama: true } ] },
+    { c: ['#48484c', '#1b1b1e'], i: 'x-card', t: 'Kartica •••• 4821', b: 'Plaćanje 12,40 € · Konzum, Zagreb', ago: 4 },
+    { c: ['#ffa63d', '#f27a00'], i: 'x-box', t: 'Narudžba je na putu', b: 'Dostavljač stiže za 8 min.', ago: 6 },
+    { c: ['#7ad33a', '#3fa800'], i: 'i-flame', t: 'Ne gubi niz! 🔥', b: 'Tvoj niz od 312 dana nestaje za 1 sat.', ago: 12 },
+    { c: ['#4aa3ff', '#1c6ef2'], i: 'i-mail', t: 'Butik Zagreb', st: 'Posljednji dani: do −50%', b: 'Rasprodaja završava večeras u ponoć. Pogledaj što je još ostalo…', ago: 34 },
+    { c: ['#ff6b81', '#e63a5a'], i: 'i-heart', t: 'Feed', b: 'marko.k, ana i još 45 drugih su ti lajkali objavu.', ago: 61 },
+    { c: ['#8e6bff', '#5a3fe0'], i: 'i-hour', t: 'Screen Time', b: 'Prošli tjedan si dnevno prosječno provodio 7 h 42 min na telefonu, 31% više nego tjedan prije.', ago: 125 },
+    { c: ['#ffffff', '#e9e9ee'], fg: '#ff3b30', i: 'x-cal', t: 'Zubar', b: 'Danas u 16:30 · Ilica 12', ago: 130 },
+    { c: ['#3b8fe6', '#7cc6f4'], i: 'x-rain', t: 'Kiša počinje u 17:20', b: 'Slaba kiša očekuje se sljedećih sat vremena.', ago: 170 },
+    { c: ['#ffffff', '#e9e9ee'], fg: '#ff9500', i: 'x-list', t: 'Izaći van', b: 'Podsjetnik · danas', ago: 185 }
   ];
-  function card(n) {
-    const li = document.createElement('li');
-    li.innerHTML = '<div class="acts"><button class="opt" type="button">Opcije</button><button class="clr" type="button">Očisti</button></div>' +
-      '<div class="n" tabindex="0" role="group" aria-label="' + n.app + ': ' + n.b + '">' +
-      '<div class="ic" style="background:linear-gradient(180deg,' + n.c[0] + ',' + n.c[1] + ')"><svg aria-hidden="true"><use href="#i-' + n.i + '"/></svg></div>' +
-      '<div class="tx"><div class="hd"><p class="t">' + n.app + '</p><time>' + n.when + '</time></div><p class="b">' + n.b + '</p></div></div>';
-    li._mama = !!n.mama; return li;
+  const agoTxt = ms => { const m = Math.floor(ms / 60000); if (m < 1) return 'sad'; if (m < 60) return m + ' min'; const h = Math.floor(m / 60); return h < 24 ? h + ' h' : 'Jučer'; };
+  function cardEl(n, proto) {
+    const d = document.createElement('div'); d.className = 'n'; d.tabIndex = 0; d.setAttribute('role', 'group'); d.setAttribute('aria-label', n.t + ': ' + n.b); d._mama = !!n.mama;
+    const born = Date.now() - n.ago * 60000;
+    d.innerHTML = '<div class="ic" style="background:linear-gradient(180deg,' + proto.c[0] + ',' + proto.c[1] + ')"><svg aria-hidden="true"' + (proto.fg ? ' style="stroke:' + proto.fg + '"' : '') + '><use href="#' + proto.i + '"/></svg></div>' +
+      '<div class="tx"><div class="hd"><p class="t">' + n.t + '</p><time data-born="' + born + '">' + agoTxt(Date.now() - born) + '</time></div>' +
+      (n.st ? '<p class="st">' + n.st + '</p>' : '') + '<p class="b">' + n.b + '</p></div>';
+    return d;
   }
-  function fill() { list.innerHTML = ''; NOTIFS.forEach((n, i) => { const li = card(n); li.style.setProperty('--i', i); list.appendChild(li); }); nhead.hidden = false; }
+  function build(n) {
+    const li = document.createElement('li'), sw = document.createElement('div'); sw.className = 'sw';
+    li.innerHTML = '<div class="acts"><button class="opt" type="button">Opcije</button><button class="clr" type="button">Očisti</button></div>';
+    if (n.items) {
+      li.classList.add('grp'); const stk = document.createElement('div'); stk.className = 'stack col';
+      n.items.forEach(it => stk.appendChild(cardEl(it, n))); sw.appendChild(stk);
+      const less = document.createElement('button'); less.type = 'button'; less.className = 'less'; less.textContent = 'Prikaži manje'; less.hidden = true; sw.appendChild(less);
+    } else sw.appendChild(cardEl(n, n));
+    li.appendChild(sw); return li;
+  }
+  function fill() { list.innerHTML = ''; NOTIFS.forEach((n, i) => { const li = build(n); li.style.setProperty('--i', i); list.appendChild(li); }); nhead.hidden = false; }
+  function expand(li) { $('.stack', li).classList.remove('col'); $('.less', li).hidden = false; haptic(6); }
+  function collapse(li) { $('.stack', li).classList.add('col'); $('.less', li).hidden = true; haptic(6); }
+  setInterval(() => $$('time[data-born]').forEach(t => { t.textContent = agoTxt(Date.now() - (+t.dataset.born)); }), 20000);
   function dismiss(li) {
     if (li._gone) return; li._gone = true; haptic(10);
-    const c = li.querySelector('.n');
+    const c = $('.sw', li);
     if (reduce) { li.remove(); check(); return; }
     c.classList.remove('drag'); c.style.translate = '-115% 0'; c.style.opacity = 0;
     setTimeout(() => { li.classList.add('collapse'); setTimeout(() => { li.remove(); check(); }, 300); }, 230);
@@ -732,12 +769,12 @@ button{cursor:pointer}
   /* swipe left: reveal Opcije / Očisti, or throw away */
   let sw = null;
   const closeOthers = keep => $$('li.open', list).forEach(li => { if (li !== keep) closeRow(li); });
-  function closeRow(li) { li.classList.remove('open'); const c = li.querySelector('.n'); c.style.translate = ''; setTimeout(() => { if (!li.classList.contains('open')) li.classList.remove('reveal'); }, 320); }
+  function closeRow(li) { li.classList.remove('open'); const c = $('.sw', li); c.style.translate = ''; setTimeout(() => { if (!li.classList.contains('open')) li.classList.remove('reveal'); }, 320); }
   list.addEventListener('pointerdown', e => {
-    if (e.target.closest('.acts') || sw) return;
-    const c = e.target.closest('.n'); if (!c) return;
+    if (e.target.closest('.acts') || e.target.closest('.less') || sw) return;
+    const c = e.target.closest('.sw'); if (!c) return;
     const li = c.parentNode; closeOthers(li);
-    sw = { c, li, id: e.pointerId, x0: e.clientX, t0: performance.now(), base: li.classList.contains('open') ? -156 : 0, x: 0, moved: false };
+    sw = { c, li, target: e.target, id: e.pointerId, x0: e.clientX, t0: performance.now(), base: li.classList.contains('open') ? -156 : 0, x: 0, moved: false };
     c.classList.add('press');
     try { c.setPointerCapture(e.pointerId); } catch (_) {}
   });
@@ -757,23 +794,40 @@ button{cursor:pointer}
       closeRow(s.li); return;
     }
     if (s.li.classList.contains('open')) { closeRow(s.li); return; }
-    if (s.li._mama) mama(s.li); else haptic(5);
+    if (s.li.classList.contains('grp') && $('.stack', s.li).classList.contains('col')) { expand(s.li); return; }
+    const cardE = s.target.closest && s.target.closest('.n');
+    if (cardE && cardE._mama) mama(cardE); else haptic(5);
   }
   list.addEventListener('pointerup', endSwipe); list.addEventListener('pointercancel', endSwipe);
   list.addEventListener('click', e => {
+    const less = e.target.closest('.less'); if (less) { collapse(less.closest('li')); return; }
     const b = e.target.closest('.acts button'); if (!b) return;
     const li = b.closest('li'); if (b.classList.contains('clr')) dismiss(li); else closeRow(li);
   });
   list.addEventListener('keydown', e => {
     const c = e.target.closest && e.target.closest('.n'); if (!c || e.target !== c) return;
-    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(c.parentNode); }
-    if ((e.key === 'Enter' || e.key === ' ') && c.parentNode._mama) { e.preventDefault(); mama(c.parentNode); }
+    const li = c.closest('li');
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(li); }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (li.classList.contains('grp') && $('.stack', li).classList.contains('col')) expand(li); else if (c._mama) mama(c);
+    }
   });
-  function mama(li) {
-    if (li._replied) return; li._replied = true;
-    const tx = li.querySelector('.tx'), r = document.createElement('p'); r.className = 'rep'; r.textContent = 'Živ sam, mama. Čekam drop.'; tx.appendChild(r);
+  function mama(cardE) {
+    if (cardE._replied) return; cardE._replied = true;
+    const tx = $('.tx', cardE), r = document.createElement('p'); r.className = 'rep'; r.textContent = 'Živ sam, mama. Čekam drop.'; tx.appendChild(r);
     discover('mama');
   }
+
+  /* a message arrives while you look at the phone */
+  function arrive() {
+    if (st.view !== 'lock' || st.asleep || st.focus || !finalEl.hidden || !list.children.length) return;
+    const it = { t: 'Marko', b: 'ej jesi tu?', ago: 0 }, g = $('li.grp', list);
+    if (g && !g._gone) { const stk = $('.stack', g), c = cardEl(it, NOTIFS[0]); c.classList.add('fresh'); stk.insertBefore(c, stk.firstChild); }
+    else { const li = build({ ...NOTIFS[0], items: [it] }); $('.n', li).classList.add('fresh'); list.insertBefore(li, list.firstChild); }
+    list.scrollTop = 0; haptic([8, 40, 8]);
+  }
+  setTimeout(arrive, 4200);
 
   /* lock icon: refill the noise */
   const lockBtn = $('#lock');
@@ -1066,7 +1120,7 @@ button{cursor:pointer}
   phone.addEventListener('pointerdown', () => { touched = true; }, { once: true });
   [5500, 15000].forEach(ms => setTimeout(() => {
     if (touched || st.view !== 'lock' || st.asleep) return;
-    const c = list.querySelector('li:not(.open) .n'); if (!c) return;
+    const c = list.querySelector('li:not(.open) .sw'); if (!c) return;
     c.classList.add('nudge'); setTimeout(() => c.classList.remove('nudge'), 1000);
     if (ms > 6000) { clearBtn.classList.add('pulse'); setTimeout(() => clearBtn.classList.remove('pulse'), 2200); }
   }, ms));
