@@ -340,7 +340,8 @@ button{cursor:pointer}
 @keyframes cpulse{50%{background:rgba(255,255,255,.4)}}
 .noscript{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font:600 16px/1.4 var(--sf);background:#000;z-index:99}
 @media (max-width:520px){
-  .hind{display:none}
+  .hind{bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .hzone{height:calc(34px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){
   .stage{width:100%;height:100%}
