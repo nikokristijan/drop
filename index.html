@@ -37,65 +37,60 @@ button{cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .scene{position:relative;width:100%;height:100%;min-height:520px;display:grid;place-items:center;overflow:hidden;background:#000}
-.phone{position:relative;width:min(390px,100%);height:min(844px,calc(100% - 32px));overflow:hidden;isolation:isolate;border-radius:46px;background:#000;
-  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 9px #0a0a0a,0 0 0 10px rgba(255,255,255,.09),0 50px 120px rgba(0,0,0,.9)}
+.phone{position:relative;width:min(400px,100%);height:100%;overflow:hidden;isolation:isolate;background:#000}
 .phone.shake{animation:shake .5s ease}
 @keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:filter .5s}
 .screen.lp{filter:grayscale(1) contrast(1.05)}
-.wall{position:absolute;inset:0;z-index:0;
-  background:
-    radial-gradient(62% 38% at 12% 6%,rgba(92,187,231,.6),transparent 72%),
-    radial-gradient(48% 36% at 104% 36%,rgba(245,187,214,.42),transparent 72%),
-    radial-gradient(75% 44% at 16% 104%,rgba(11,161,75,.55),transparent 72%),
-    #060606}
+.wall{position:absolute;inset:0;z-index:0;background:#000}
 
 /* status bar + clock */
-.status{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;
+.status{position:relative;z-index:2;flex:none;display:flex;justify-content:flex-end;align-items:center;
   padding:max(16px,env(safe-area-inset-top,0px)) 26px 0;font:600 13px/1 var(--display);letter-spacing:.01em}
 .status .r{display:flex;align-items:center;gap:6px}
-.bat{display:flex;align-items:center;gap:5px;padding:6px 4px;border:0;background:none;font:600 12px/1 var(--display);color:#fff}
+.bat{display:flex;align-items:center;gap:5px;padding:6px 4px;border:0;background:none;font:500 11px/1 var(--mono);letter-spacing:.06em;color:#fff}
 .bat svg{width:26px;height:12px;display:block}
-.sig{width:18px;height:11px}
 .top{position:relative;z-index:2;flex:none;text-align:center;padding-top:20px}
 .lock{display:inline-grid;place-items:center;width:30px;height:30px;border:0;background:none;padding:0;opacity:.9}
 .lock svg{width:15px;height:18px}
-.date{margin:6px 0 0;font:600 18px/1.2 var(--display);opacity:.92}
+.date{margin:8px 0 2px;font:500 12px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
 .time{margin:0;min-height:96px;display:grid;place-items:center;font:800 88px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;cursor:default;-webkit-user-select:none;user-select:none}
 .time button{all:unset;display:block;cursor:pointer}
 .time svg{display:block;width:210px;height:106px;overflow:visible;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
 .screen.cleared .time,.screen.cleared .date{opacity:.5;transition:opacity .8s}
+.screen.cleared #nlabel{visibility:hidden}
 
 /* notifications */
-.nhead{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;margin:14px 18px 8px;font:600 13px/1 var(--display);color:rgba(255,255,255,.78)}
-.clear{border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:700 12px/1 var(--display);color:#fff}
-.clear:hover{background:rgba(255,255,255,.26)}
+.nhead{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;margin:14px 18px 10px;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.clear{border:0;border-radius:999px;padding:8px 13px;background:#fff;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#000}
+.clear:hover{background:#ddd}
 .clear[hidden]{display:none}
 .list{position:relative;z-index:2;flex:1;min-height:0;margin:0;padding:0 12px 8px;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 .list::-webkit-scrollbar{display:none}
 .list>li{display:grid;grid-template-rows:1fr;margin-bottom:8px;transition:grid-template-rows .3s ease,margin .3s ease}
 .list>li.collapse{grid-template-rows:0fr;margin-bottom:0}
-.n{position:relative;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 40px 12px 12px;border-radius:22px;touch-action:pan-y;-webkit-user-select:none;user-select:none;
-  background:rgba(255,255,255,.14);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);cursor:grab;transition:translate .32s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.n{position:relative;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 40px 12px 12px;border-radius:16px;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+  background:#141414;box-shadow:inset 0 0 0 1px #262626;cursor:grab;transition:translate .32s cubic-bezier(.2,1.3,.4,1),opacity .3s}
 .n.drag{transition:none;cursor:grabbing}
-.ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px}
-.ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:9px}
+.ic svg{width:21px;height:21px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tx{min-width:0;flex:1}
-.tx .app{display:flex;justify-content:space-between;gap:8px;font:600 11px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.tx .app{display:flex;justify-content:space-between;gap:8px;font:400 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .tx .t{margin:5px 0 0;font:700 14.5px/1.25 var(--display)}
-.tx .b{margin:2px 0 0;font:500 13.5px/1.3 var(--display);color:rgba(255,255,255,.82);text-wrap:pretty}
+.tx .b{margin:2px 0 0;font:500 13.5px/1.3 var(--display);color:rgba(255,255,255,.7);text-wrap:pretty}
 .tx .rep{margin:9px 0 0;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.9);color:#000;font:600 13px/1.3 var(--display);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
-.n .x{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.16);opacity:.7}
+.n .x{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.1);opacity:.8}
 .n .x:hover,.n .x:focus-visible{opacity:1;background:rgba(255,255,255,.3)}
 .n .x svg{width:10px;height:10px}
 
 /* the drop notification */
 .final{position:absolute;z-index:3;left:12px;right:12px;top:calc(max(16px,env(safe-area-inset-top,0px)) + 234px)}
 .final[hidden]{display:none}
-.final .n{cursor:default;padding:14px 14px 14px;flex-wrap:wrap;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5)}
+.final .n{cursor:default;padding:14px;flex-wrap:wrap;background:#fff;color:#000;box-shadow:none}
+.final .tx .app{color:rgba(0,0,0,.45)}
+.final .tx .b{color:rgba(0,0,0,.72)}
 .final.in .n{animation:cardIn .8s cubic-bezier(.2,1.25,.3,1) both}
 @keyframes cardIn{from{translate:0 -60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
 .final .ic{background:var(--blue);width:42px;height:42px;border-radius:50%}
@@ -104,32 +99,32 @@ button{cursor:pointer}
 .final .b{font-size:15px}
 .rf[hidden]{display:none}
 .rf{flex:0 0 100%;display:flex;gap:8px;margin-top:12px;align-items:center}
-.rf .in{flex:1;min-width:0;display:flex;align-items:center;height:42px;padding:0 15px;border-radius:21px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.rf .in:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
-.rf input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#fff;font:500 16px/1 var(--display);caret-color:var(--sun)}
-.rf input::placeholder{color:rgba(255,255,255,.5)}
+.rf .in{flex:1;min-width:0;display:flex;align-items:center;height:42px;padding:0 15px;border-radius:21px;background:#efefef;box-shadow:inset 0 0 0 1px #d8d8d8}
+.rf .in:focus-within{box-shadow:inset 0 0 0 2px #000}
+.rf input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#000;font:500 16px/1 var(--display);caret-color:#000}
+.rf input::placeholder{color:rgba(0,0,0,.4)}
 .rf input:focus{outline:0}
 .rf button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;
-  background:radial-gradient(circle at 32% 24%,#3fd47f,var(--green) 55%,#08803c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #086a37;transition:scale .1s}
+  background:var(--green);transition:scale .1s}
 .rf button:active{scale:.92}
 .rf button svg{width:20px;height:20px}
-.rf button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.ferr{flex:0 0 100%;margin:8px 0 0;font:600 12.5px/1.3 var(--display);color:#ffb4a6}
+.rf button:focus-visible{outline:2px solid #000;outline-offset:2px}
+.ferr{flex:0 0 100%;margin:8px 0 0;font:600 12.5px/1.3 var(--display);color:#c4361c}
 .ferr[hidden]{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.fdone{flex:0 0 100%;display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 14px;border-radius:16px;background:rgba(11,161,75,.35);font:700 14px/1.3 var(--display)}
+.fdone{flex:0 0 100%;display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 14px;border-radius:16px;background:#efefef;font:700 14px/1.3 var(--display)}
 .fdone[hidden]{display:none}
 .fdone svg{flex:none;width:22px;height:22px}
 
 /* bottom quick actions */
 .bottom{position:relative;z-index:7;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 38px max(34px,env(safe-area-inset-bottom,0px))}
-.qa{display:grid;place-items:center;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s,scale .1s}
+.qa{display:grid;place-items:center;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:#141414;box-shadow:inset 0 0 0 1px #262626;transition:background .2s,scale .1s}
 .qa:active{scale:.92}
 .qa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .qa[aria-pressed=true]{background:#fff}
 .qa[aria-pressed=true] svg{stroke:#000}
-.home{position:absolute;left:50%;bottom:8px;translate:-50% 0;width:138px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:2}
 .phone button:focus-visible,.phone .n:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.final button:focus-visible{outline-color:#000}
 
 /* torch: hidden words only visible in the beam */
 .torch{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;--tx:50%;--ty:42%;touch-action:none}
@@ -139,16 +134,12 @@ button{cursor:pointer}
 .words span{position:absolute;font:italic 900 40px/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
 .words .m{font:500 13px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
 
-.banner{position:absolute;z-index:9;left:14px;right:14px;top:max(10px,env(safe-area-inset-top,0px));padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.94);color:#000;
-  font:600 14px/1.3 var(--display);translate:0 -140%;transition:translate .5s cubic-bezier(.2,1.3,.4,1);pointer-events:none;text-align:center}
-.banner.show{translate:0 0}
+.banner{position:absolute;z-index:9;left:14px;right:14px;top:max(10px,env(safe-area-inset-top,0px));padding:12px 16px;border-radius:14px;background:#fff;color:#000;
+  font:600 14px/1.3 var(--display);translate:0 -200%;visibility:hidden;transition:translate .5s cubic-bezier(.2,1.3,.4,1),visibility 0s .5s;pointer-events:none;text-align:center}
+.banner.show{translate:0 0;visibility:visible;transition-delay:0s}
 .rain{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
 
-@media (max-width:520px){
-  .scene{place-items:stretch}
-  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
-  .home{display:none}
-}
+@media (max-width:520px){.scene{place-items:stretch}}
 @media (max-height:700px){.time{font-size:68px;min-height:74px}.final{top:calc(max(16px,env(safe-area-inset-top,0px)) + 196px)}}
 @media (prefers-reduced-motion:reduce){.n,.list>li,.banner,.final.in .n,.phone.shake,.time svg,.rep{animation:none!important;transition:none!important}}
 </style>
@@ -188,9 +179,7 @@ button{cursor:pointer}
       <div class="wall"></div>
 
       <div class="status">
-        <span>drop</span>
         <span class="r">
-          <svg class="sig" viewBox="0 0 18 11" fill="#fff" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="4.5" width="3" height="6.5" rx="1"/><rect x="10" y="2" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1" opacity=".3"/></svg>
           <button class="bat" id="bat" type="button" aria-pressed="false" aria-label="Baterija 1 posto. Pritisni za štednju baterije."><span>1%</span>
             <svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".5"/><rect id="batfill" x="2" y="2" width="2.6" height="8" rx="1.2" fill="#ff453a"/><rect x="24" y="4" width="1.8" height="4" rx=".9" fill="#fff" fill-opacity=".5"/></svg></button>
         </span>
@@ -209,15 +198,14 @@ button{cursor:pointer}
         <button class="qa" id="torch-btn" type="button" aria-pressed="false" aria-label="Svjetiljka"><svg aria-hidden="true"><use href="#i-torch"/></svg></button>
         <button class="qa" id="cam" type="button" aria-label="Kamera"><svg aria-hidden="true"><use href="#i-cam"/></svg></button>
       </div>
-      <div class="home" aria-hidden="true"></div>
-
+      
       <section class="final" id="final" hidden aria-label="drop">
         <div class="n">
           <div class="ic" aria-hidden="true"><svg viewBox="0 0 195 247"><use href="#logo-mono"/></svg></div>
           <div class="tx">
             <div class="app"><span>drop</span><time>sad</time></div>
             <p class="t" id="f-title">Prvi drop stiže uskoro.</p>
-            <p class="b" id="f-body">Ovo ćeš moći držati u rukama. Upiši e-mail i javit ćemo ti se prvi.</p>
+            <p class="b" id="f-body">Fizički newsletter, na papiru. Upiši e-mail i javit ćemo kad se otvori prodaja.</p>
           </div>
           <form class="rf" id="form" novalidate autocomplete="on">
             <label class="in"><span class="sr-only">E-mail adresa</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ime@mail.com" required></label>
@@ -225,7 +213,7 @@ button{cursor:pointer}
             <input class="hp" id="hp-field" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
           </form>
           <p class="ferr" id="ferr" role="alert" hidden></p>
-          <div class="fdone" id="fdone" hidden role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity=".55"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span id="fdone-t"></span></div>
+          <div class="fdone" id="fdone" hidden role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#0ba14b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity=".45"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span id="fdone-t"></span></div>
         </div>
       </section>
 
@@ -237,8 +225,7 @@ button{cursor:pointer}
           <span style="right:6%;top:52%;color:#fff;rotate:-4deg">još malo</span>
           <span class="m" style="left:10%;top:62%;color:#0ba14b">fizički newsletter</span>
           <span style="left:18%;top:70%;color:#ffde16;rotate:-6deg;font-size:48px">drži me</span>
-          <span style="right:10%;top:82%;color:#f5bbd6;rotate:7deg;font-size:44px">ne skrolaj</span>
-          <span class="m" style="left:8%;top:90%;color:#fff">bravo, našao si</span>
+          <span class="m" style="left:8%;top:88%;color:#fff">drop.hr</span>
         </div>
       </div>
 
@@ -325,24 +312,22 @@ button{cursor:pointer}
   const $ = (s, r = document) => r.querySelector(s);
   const screen = $('#screen'), phone = $('#phone'), list = $('#list'), finalEl = $('#final'), clearBtn = $('#clear'), banner = $('#banner'), rain = $('#rain');
   const NOTIFS = [
-    { app: 'Feed', c: '#ff5d73', i: 'heart', t: '47 novih lajkova', b: 'Nitko od njih ne zna tko si.', when: 'sad' },
-    { app: 'Stories', c: '#8b5cf6', i: 'ring', t: 'Marko je objavio story', b: 'Isti kao jučer, samo s drugim filterom.', when: '2 min' },
-    { app: 'Screen Time', c: '#f59e0b', i: 'hour', t: 'Danas: 7 h 42 min', b: 'To je 31% više nego prošli tjedan.', when: '5 min' },
-    { app: 'Streak', c: '#f97316', i: 'flame', t: 'Streak od 312 dana', b: 'Nestaje za 1 sat. Nemoj ga izgubiti.', when: '12 min' },
-    { app: 'Clips', c: '#06b6d4', i: 'play', t: 'Napravljeno baš za tebe', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
-    { app: 'Mail', c: '#3b82f6', i: 'mail', t: '1.843 nepročitane poruke', b: 'Pretplati se. Odjavi se. Pretplati se opet.', when: '1 h' },
-    { app: 'Chat', c: '#10b981', i: 'chat', t: 'Mama', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
-    { app: 'Podsjetnik', c: '#ef4444', i: 'bell', t: 'Pogledati nešto što nije ekran', b: 'Ponavlja se svaki dan. Nikad završeno.', when: '3 h' }
+    { app: 'Feed', c: '#5cbbe7', i: 'heart', t: '47 novih lajkova', b: 'marko.k, ana i još 45 drugih', when: 'sad' },
+    { app: 'Stories', c: '#ffde16', i: 'ring', t: 'marko.k je objavio story', b: 'Pogledaj prije nego nestane.', when: '2 min' },
+    { app: 'Screen Time', c: '#f5bbd6', i: 'hour', t: 'Tjedni izvještaj', b: 'Prosječno 7 h 42 min dnevno. 31% više nego prošli tjedan.', when: '5 min' },
+    { app: 'Streak', c: '#ffffff', i: 'flame', t: '312 dana zaredom', b: 'Još sat vremena da ga zadržiš.', when: '12 min' },
+    { app: 'Clips', c: '#5cbbe7', i: 'play', t: 'Za tebe', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
+    { app: 'Mail', c: '#ffde16', i: 'mail', t: '1.843 nepročitane', b: 'Rasprodaja završava večeras u ponoć.', when: '1 h' },
+    { app: 'Chat', c: '#f5bbd6', i: 'chat', t: 'Mama', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
+    { app: 'Podsjetnik', c: '#ffffff', i: 'bell', t: 'Izaći van', b: 'Ponavlja se svaki dan.', when: '3 h' }
   ];
-  const SECRETS = { torch: 'svjetiljka', camera: 'kamera', lowpower: 'štednja baterije', clock: 'sat', mama: 'mama', refill: 'katanac', rain: 'kiša' };
-  const TOTAL = 7;
 
   /* banner + secrets */
   let banT = 0;
   function say(text) { banner.textContent = text; banner.classList.add('show'); clearTimeout(banT); banT = setTimeout(() => banner.classList.remove('show'), 3000); }
   function discover(id) {
     if (found.has(id)) return false;
-    found.add(id); saveFound(); say('tajna pronađena: ' + SECRETS[id] + ' (' + found.size + '/' + TOTAL + ')'); return true;
+    found.add(id); saveFound(); return true;
   }
 
   /* clock + date */
@@ -450,7 +435,7 @@ button{cursor:pointer}
 
   /* hidden: camera says no */
   $('#cam').addEventListener('click', () => {
-    say('Ne treba ti kamera. Treba ti papir.');
+    say('Kamera je isključena. Ovo ide na papir.');
     if (!reduce) { phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); }
     discover('camera');
   });
@@ -489,7 +474,7 @@ button{cursor:pointer}
     if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
     await sleep(Math.max(0, 900 - (performance.now() - t0)));
     if (ok) {
-      form.hidden = true; $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo ti se čim prvi drop bude spreman.';
+      form.hidden = true; $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
       $('#fdone-t').textContent = v; $('#fdone').hidden = false; rainStickers(rain, 16);
     } else { $('#go').disabled = false; email.disabled = false; ferr.textContent = 'Nešto nije u redu. Pokušaj ponovno.'; ferr.hidden = false; }
   });
