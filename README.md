@@ -30,6 +30,24 @@ variants/           alternativne verzije, rade samostalno
   stickers.html       holografski list naljepnica koje se skidaju
 ```
 
+## Poklon: pozadine za mobitel
+
+Nakon prijave (u kartici na zaključanom ekranu ili u aplikaciji **drop**) otključava se poklon.
+Prijava na zaključanom ekranu pošalje obavijest "Poklon za tebe 🎁" koja vodi u aplikaciju,
+a u aplikaciji se pojavi galerija: dodir na sliku postavlja je kao pozadinu *na tom mobitelu u
+stranici*, a gumb "Preuzmi" skida pravu datoteku. Odabrana pozadina i prijava pamte se u browseru.
+
+Trenutne pozadine su **demo**. Zamijeni ih pravima u `assets/wallpapers/`:
+
+```
+assets/wallpapers/drop-01-plava.jpg   puna slika, preporuka 1290 x 2796 px (iPhone Pro Max)
+assets/wallpapers/thumb-01-plava.jpg  mala verzija za galeriju, 360 x 780 px
+```
+
+Imena i popis su u konstanti `WALLS` u `index.html` (npr. dodaj peti red s `f: '05-ime'`).
+Napomena: stranica je statična, pa su datoteke tehnički dostupne svakome tko zna URL.
+Ako poklon mora biti strogo iza prijave, treba ga posluživati preko servisa koji provjerava adresu.
+
 ## 1. Spoji prikupljanje e-mailova (obavezno prije objave)
 
 Dok to ne napraviš, stranica radi u **demo načinu**: adresa se sprema samo u

@@ -355,6 +355,29 @@ button{cursor:pointer}
 }
 @media (max-width:520px) and (max-height:700px){.time{font-size:78px;min-height:82px}.wid{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* gift: wallpapers */
+.phone.wp .wall{background:var(--wp) center/cover no-repeat}
+.phone.wp .wall.two{filter:brightness(.85);scale:1}
+.phone.wp .lockscreen::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.06) 42%,transparent 60%);pointer-events:none}
+.appv.gift{justify-content:flex-start;padding-top:92px}
+.appv.gift .big{width:104px;margin-bottom:12px}
+.appv.gift h2{font-size:26px}
+.appv.gift p.sub{margin:8px 0 0;font-size:15px}
+.appv.gift #app-form{display:none}
+.gifts{width:100%;margin-top:20px;text-align:left}
+.gl{margin:0 0 10px 2px;font:600 13px/1 var(--sf);color:rgba(255,255,255,.6)}
+.gr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 24px 10px;margin:0 -24px;scrollbar-width:none;touch-action:pan-x}
+.gr::-webkit-scrollbar{display:none}
+.gc{flex:none;width:128px;margin:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:9px}
+.gi{position:relative;display:block;width:100%;aspect-ratio:1290/2796;padding:0;border:0;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:scale .15s}
+.gi:active{scale:.97}
+.gi img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gi.on{box-shadow:0 0 0 2.5px #fff}
+.gi.on::after{content:"Postavljeno";position:absolute;left:8px;right:8px;bottom:8px;padding:5px 0;border-radius:11px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:600 11px/1 var(--sf);text-align:center}
+.gd{display:block;text-align:center;text-decoration:none;color:#fff;background:var(--blue);color:#06202e;border-radius:15px;padding:9px 0;font:700 13px/1 var(--sf)}
+.gd:active{opacity:.8}
+.ic .lg{width:19px;height:24px;fill:#fff;stroke:none}
 </style>
 </head>
 <body>
@@ -486,6 +509,10 @@ button{cursor:pointer}
           <h2 id="a-title">Prvi drop stiže uskoro.</h2>
           <p class="sub" id="a-body">Fizički newsletter, na papiru. Upiši e-mail i javit ćemo kad se otvori prodaja.</p>
           <div id="app-form" style="width:100%"></div>
+          <div class="gifts" id="gifts" hidden>
+            <p class="gl">Poklon za tebe · pozadine za mobitel</p>
+            <div class="gr" id="gr"></div>
+          </div>
         </section>
 
         <section class="camui" id="camui" aria-label="Kamera">
@@ -722,7 +749,9 @@ button{cursor:pointer}
   function cardEl(n, proto) {
     const d = document.createElement('div'); d.className = 'n'; d.tabIndex = 0; d.setAttribute('role', 'group'); d.setAttribute('aria-label', n.t + ': ' + n.b); d._mama = !!n.mama;
     const born = Date.now() - n.ago * 60000;
-    d.innerHTML = '<div class="ic" style="background:linear-gradient(180deg,' + proto.c[0] + ',' + proto.c[1] + ')"><svg aria-hidden="true"' + (proto.fg ? ' style="stroke:' + proto.fg + '"' : '') + '><use href="#' + proto.i + '"/></svg></div>' +
+    d._gift = !!n.gift;
+    const glyph = proto.logo ? '<svg class="lg" viewBox="0 0 195 247" aria-hidden="true"><use href="#logo-mono"/></svg>' : '<svg aria-hidden="true"' + (proto.fg ? ' style="stroke:' + proto.fg + '"' : '') + '><use href="#' + proto.i + '"/></svg>';
+    d.innerHTML = '<div class="ic" style="background:linear-gradient(180deg,' + proto.c[0] + ',' + proto.c[1] + ')">' + glyph + '</div>' +
       '<div class="tx"><div class="hd"><p class="t">' + n.t + '</p><time data-born="' + born + '">' + agoTxt(Date.now() - born) + '</time></div>' +
       (n.st ? '<p class="st">' + n.st + '</p>' : '') + '<p class="b">' + n.b + '</p></div>';
     return d;
@@ -762,7 +791,7 @@ button{cursor:pointer}
   let cbT = 0;
   clearBtn.addEventListener('click', () => {
     if (!clearBtn.classList.contains('open')) { clearBtn.classList.add('open'); clearTimeout(cbT); cbT = setTimeout(() => clearBtn.classList.remove('open'), 3000); return; }
-    clearBtn.classList.remove('open');
+    clearBtn.classList.remove('open'); st.clearing = true;
     [...list.children].forEach((li, i) => setTimeout(() => dismiss(li), reduce ? 0 : i * 70));
   });
 
@@ -796,6 +825,7 @@ button{cursor:pointer}
     if (s.li.classList.contains('open')) { closeRow(s.li); return; }
     if (s.li.classList.contains('grp') && $('.stack', s.li).classList.contains('col')) { expand(s.li); return; }
     const cardE = s.target.closest && s.target.closest('.n');
+    if (cardE && cardE._gift) { openGift(); return; }
     if (cardE && cardE._mama) mama(cardE); else haptic(5);
   }
   list.addEventListener('pointerup', endSwipe); list.addEventListener('pointercancel', endSwipe);
@@ -810,7 +840,7 @@ button{cursor:pointer}
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(li); }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (li.classList.contains('grp') && $('.stack', li).classList.contains('col')) expand(li); else if (c._mama) mama(c);
+      if (li.classList.contains('grp') && $('.stack', li).classList.contains('col')) expand(li); else if (c._gift) openGift(); else if (c._mama) mama(c);
     }
   });
   function mama(cardE) {
@@ -821,7 +851,7 @@ button{cursor:pointer}
 
   /* a message arrives while you look at the phone */
   function arrive() {
-    if (st.view !== 'lock' || st.asleep || st.focus || !finalEl.hidden || !list.children.length) return;
+    if (st.view !== 'lock' || st.asleep || st.focus || st.clearing || !finalEl.hidden || !list.children.length) return;
     const it = { t: 'Marko', b: 'ej jesi tu?', ago: 0 }, g = $('li.grp', list);
     if (g && !g._gone) { const stk = $('.stack', g), c = cardEl(it, NOTIFS[0]); c.classList.add('fresh'); stk.insertBefore(c, stk.firstChild); }
     else { const li = build({ ...NOTIFS[0], items: [it] }); $('.n', li).classList.add('fresh'); list.insertBefore(li, list.firstChild); }
@@ -834,7 +864,7 @@ button{cursor:pointer}
   lockBtn.addEventListener('click', () => {
     if (st.busy) return;
     if (!list.children.length || !finalEl.hidden) {
-      finalEl.hidden = true; lockscreen.classList.remove('screen-cleared'); fill(); discover('refill');
+      finalEl.hidden = true; st.clearing = false; lockscreen.classList.remove('screen-cleared'); fill(); discover('refill');
     } else { haptic(6); }
   });
 
@@ -1055,7 +1085,7 @@ button{cursor:pointer}
     }, 300);
   }
   const appv = $('#appv');
-  function openApp() { st.view = 'app'; appv.classList.add('on'); home.classList.add('dim'); const em = $('#app-form .em'); if (fine && em && !st.done) setTimeout(() => em.focus({ preventScroll: true }), 450); }
+  function openApp() { st.view = 'app'; if (st.done) $$('.badge', home).forEach(b => b.remove()); appv.classList.add('on'); home.classList.add('dim'); const em = $('#app-form .em'); if (fine && em && !st.done) setTimeout(() => em.focus({ preventScroll: true }), 450); }
   function closeApp(silent) { if (!appv.classList.contains('on')) return; appv.classList.remove('on'); home.classList.remove('dim'); if (!silent) st.view = 'home'; document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
 
   /* ---- phone call from Mama ---- */
@@ -1086,25 +1116,58 @@ button{cursor:pointer}
       const t0 = performance.now(); let ok = true;
       if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
       await sleep(Math.max(0, 900 - (performance.now() - t0)));
-      if (ok) signedUp(v); else { go.disabled = false; email.disabled = false; err('Nešto nije u redu. Pokušaj ponovno.'); }
+      if (ok) signedUp(v, root); else { go.disabled = false; email.disabled = false; err('Nešto nije u redu. Pokušaj ponovno.'); }
     });
     email.addEventListener('input', () => { ferr.hidden = true; });
   });
-  function signedUp(v) {
-    st.done = v; haptic([15, 40, 15]);
-    roots.forEach(r => { $('form', r).hidden = true; $('.priv', r).hidden = true; $('.ferr', r).hidden = true; $('.fdone span', r).textContent = v; $('.fdone', r).hidden = false; });
-    $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
-    $('#a-title').textContent = 'Zapisali smo te.'; $('#a-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
-    $$('.badge', home).forEach(b => b.remove());
-    islandFlash(ISV('x-chk', '#30d158'), 'Zapisano', 2200);
-    burst(16);
+  /* ---- gift: wallpapers (demo files, replace in assets/wallpapers) ---- */
+  const WALLS = [
+    { n: 'Plava', f: '01-plava' }, { n: 'Crna', f: '02-crna' }, { n: 'Zelena', f: '03-zelena' }, { n: 'Roza', f: '04-roza' }
+  ];
+  const gr = $('#gr');
+  gr.innerHTML = WALLS.map((w, i) => '<figure class="gc"><button class="gi" type="button" data-i="' + i + '" aria-label="Postavi pozadinu ' + w.n + ' na ovaj mobitel"><img src="assets/wallpapers/thumb-' + w.f + '.jpg" alt="Pozadina ' + w.n + '" loading="lazy" draggable="false"></button>' +
+    '<a class="gd" href="assets/wallpapers/drop-' + w.f + '.jpg" download="drop-pozadina-' + (i + 1) + '.jpg">Preuzmi</a></figure>').join('');
+  function setWall(i, quiet) {
+    phone.style.setProperty('--wp', 'url("assets/wallpapers/drop-' + WALLS[i].f + '.jpg")'); phone.classList.add('wp');
+    $$('.gi', gr).forEach((b, k) => b.classList.toggle('on', k === i)); store.set('drop:wall', i);
+    if (!quiet) { islandFlash(ISV('x-chk', '#30d158'), 'Pozadina postavljena'); haptic(8); discover('wallpaper'); }
   }
+  gr.addEventListener('click', e => {
+    const b = e.target.closest('.gi'); if (b) { setWall(+b.dataset.i); return; }
+    if (e.target.closest('.gd')) { discover('download'); haptic(8); say('Preuzimanje pozadine…'); }
+  });
+  const savedWall = store.get('drop:wall', null); if (savedWall != null && WALLS[savedWall]) setWall(savedWall, true);
+
+  function applyDone(v) {
+    st.done = v;
+    roots.forEach(r => { $('form', r).hidden = true; $('.priv', r).hidden = true; $('.ferr', r).hidden = true; $('.fdone span', r).textContent = v; $('.fdone', r).hidden = false; });
+    $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo se kad se otvori prodaja. Poklon te čeka u aplikaciji drop.';
+    $('#a-title').textContent = 'Zapisali smo te.'; $('#a-body').textContent = 'Javit ćemo se kad se otvori prodaja. Za sada, poklon.';
+    appv.classList.add('gift'); $('#gifts').hidden = false;
+  }
+  function giftNote() {
+    if ($('li.gift-n', list)) return;
+    const li = build({ c: ['#5cbbe7', '#2f95cf'], logo: true, t: 'Poklon za tebe 🎁', b: 'Otvori aplikaciju drop i preuzmi pozadine za mobitel.', ago: 0, gift: true });
+    li.classList.add('gift-n'); li.style.setProperty('--i', 0); list.appendChild(li); haptic([8, 40, 8]);
+  }
+  async function openGift() { if (st.view === 'lock') await unlock(); if (st.view === 'home') { openApp(); } }
+  function signedUp(v, root) {
+    const inApp = root && root.id === 'app-form';
+    store.set('drop:signed', v); applyDone(v); haptic([15, 40, 15]);
+    if (!inApp) { setTimeout(giftNote, reduce ? 0 : 1400); }
+    else $$('.badge', home).forEach(b => b.remove());
+    islandFlash(ISV('x-chk', '#30d158'), inApp ? 'Poklon otključan' : 'Zapisano', 2200);
+    burst(inApp ? 22 : 16);
+  }
+  const signedBefore = store.get('drop:signed', null);
+  if (signedBefore) { applyDone(signedBefore); }
 
   let rainT = 0;
   function burst(n) {
     clearTimeout(rainT); rain.style.transition = 'none'; rain.style.opacity = 1; rainStickers(rain, n);
     rainT = setTimeout(() => { rain.style.transition = 'opacity 1s'; rain.style.opacity = 0; rainT = setTimeout(() => { rain.innerHTML = ''; }, 1100); }, 5200);
   }
+
   /* ---- konami ---- */
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let kpos = 0;
