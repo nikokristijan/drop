@@ -12,12 +12,10 @@
 <meta property="og:image" content="https://drop.hr/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-
 <style>
 /* LAYOUT CONCEPT
-   Black screen, one centred Start button. The button opens a Luna-style window
-   that holds the only form. */
-
+   A lock screen buried in digital noise. Swipe it all away and the one thing left
+   is drop: a notification you can answer with your email. */
 @font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Franklin";font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-ext-wght-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -26,174 +24,136 @@
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/dm-mono-latin-500-normal.woff2) format("woff2")}
 
 :root{
-  /* colour: sampled from the sticker sheet */
-  --hill:#0ba14b;
-  --hill-deep:#0b7e4b;
-  --sun:#ffde16;
-  --pink:#f5bbd6;
-  --gold:#bf9b30;
-  --ink:#0b2540;
-  /* Luna chrome */
-  --xp-blue:#0a4fdc;
-  --xp-beige:#ece9d8;
-  /* type */
+  --blue:#5cbbe7; --green:#0ba14b; --sun:#ffde16; --pink:#f5bbd6;
   --display:"Franklin","Helvetica Neue",Arial,sans-serif;
   --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
-  --btn-h:clamp(72px,8.6vw,104px);
-  color-scheme:light;
+  color-scheme:dark;
 }
-
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
-body{
-  margin:0;overflow:hidden;
-  background:#000;color:var(--ink);
-  font:500 15px/1.4 var(--display);
-  -webkit-font-smoothing:antialiased;
-  -webkit-tap-highlight-color:transparent;
-}
+body{margin:0;overflow:hidden;background:#000;color:#fff;font:500 15px/1.35 var(--display);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ───────── scene: black, one button ───────── */
-.scene{position:relative;width:100%;height:100%;min-height:420px;overflow:hidden;isolation:isolate;background:#000}
-.layer{position:absolute;inset:0;pointer-events:none}
-.hero{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none}
-.start-wrap{pointer-events:auto;animation:fade .9s ease .2s both}
-@keyframes fade{from{opacity:0}to{opacity:1}}
+.scene{position:relative;width:100%;height:100%;min-height:520px;display:grid;place-items:center;overflow:hidden;background:#000}
+.phone{position:relative;width:min(390px,100%);height:min(844px,calc(100% - 32px));overflow:hidden;isolation:isolate;border-radius:46px;background:#000;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 9px #0a0a0a,0 0 0 10px rgba(255,255,255,.09),0 50px 120px rgba(0,0,0,.9)}
+.phone.shake{animation:shake .5s ease}
+@keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:filter .5s}
+.screen.lp{filter:grayscale(1) contrast(1.05)}
+.wall{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(62% 38% at 12% 6%,rgba(92,187,231,.6),transparent 72%),
+    radial-gradient(48% 36% at 104% 36%,rgba(245,187,214,.42),transparent 72%),
+    radial-gradient(75% 44% at 16% 104%,rgba(11,161,75,.55),transparent 72%),
+    #060606}
 
-.start{
-  display:inline-flex;align-items:center;justify-content:center;gap:11px;
-  height:54px;padding:0 30px;border:0;border-radius:999px;cursor:pointer;
-  background:linear-gradient(180deg,#18a95a 0%,#0b8a47 55%,#09733c 100%);
-  color:#fff;font:italic 800 24px/1 var(--display);letter-spacing:-.02em;
-  text-shadow:0 1px 2px rgba(0,40,15,.5);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,40,15,.3);
-  transition:filter .2s ease,translate .1s ease;
-  -webkit-user-select:none;user-select:none;
-}
-.start:hover{filter:brightness(1.12)}
-.start:active,.start[aria-expanded="true"]{translate:0 1px;filter:brightness(.92)}
-.start:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.start .flag{width:24px;height:24px;flex:none;rotate:-6deg;filter:drop-shadow(0 1px 1px rgba(0,40,15,.5))}
+/* status bar + clock */
+.status{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) 26px 0;font:600 13px/1 var(--display);letter-spacing:.01em}
+.status .r{display:flex;align-items:center;gap:6px}
+.bat{display:flex;align-items:center;gap:5px;padding:6px 4px;border:0;background:none;font:600 12px/1 var(--display);color:#fff}
+.bat svg{width:26px;height:12px;display:block}
+.sig{width:18px;height:11px}
+.top{position:relative;z-index:2;flex:none;text-align:center;padding-top:20px}
+.lock{display:inline-grid;place-items:center;width:30px;height:30px;border:0;background:none;padding:0;opacity:.9}
+.lock svg{width:15px;height:18px}
+.date{margin:6px 0 0;font:600 18px/1.2 var(--display);opacity:.92}
+.time{margin:0;min-height:96px;display:grid;place-items:center;font:800 88px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;cursor:default;-webkit-user-select:none;user-select:none}
+.time button{all:unset;display:block;cursor:pointer}
+.time svg{display:block;width:210px;height:106px;overflow:visible;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+.screen.cleared .time,.screen.cleared .date{opacity:.5;transition:opacity .8s}
 
-/* ───────── Luna window ───────── */
-.win{
-  position:absolute;left:50%;top:50%;z-index:10;
-  width:min(480px,calc(100% - 32px));max-height:calc(100% - 24px);
-  display:flex;flex-direction:column;
-  translate:calc(-50% + var(--dx,0px)) calc(-50% + var(--dy,0px));
-  border-radius:10px 10px 4px 4px;overflow:hidden;
-  background:var(--xp-blue);
-  box-shadow:0 0 0 1px #00219c,0 30px 70px rgba(0,0,0,.7);
-  transform-origin:50% 62%;
-}
-.win[hidden]{display:none}
-.win.is-opening{animation:winIn .55s cubic-bezier(.2,1.25,.3,1) both}
-.win.is-closing{animation:winOut .2s ease-in both}
-.win.is-wobble{animation:wobble .5s ease both}
-@keyframes winIn{from{scale:.14;opacity:0;rotate:-4deg}45%{opacity:1}to{scale:1;opacity:1;rotate:0deg}}
-@keyframes winOut{from{scale:1;opacity:1}to{scale:.14;opacity:0}}
-@keyframes wobble{0%,100%{rotate:0deg}20%{rotate:-1.6deg}45%{rotate:1.4deg}70%{rotate:-.7deg}}
+/* notifications */
+.nhead{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;margin:14px 18px 8px;font:600 13px/1 var(--display);color:rgba(255,255,255,.78)}
+.clear{border:0;border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:700 12px/1 var(--display);color:#fff}
+.clear:hover{background:rgba(255,255,255,.26)}
+.clear[hidden]{display:none}
+.list{position:relative;z-index:2;flex:1;min-height:0;margin:0;padding:0 12px 8px;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.list::-webkit-scrollbar{display:none}
+.list>li{display:grid;grid-template-rows:1fr;margin-bottom:8px;transition:grid-template-rows .3s ease,margin .3s ease}
+.list>li.collapse{grid-template-rows:0fr;margin-bottom:0}
+.n{position:relative;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 40px 12px 12px;border-radius:22px;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);cursor:grab;transition:translate .32s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.n.drag{transition:none;cursor:grabbing}
+.ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px}
+.ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tx{min-width:0;flex:1}
+.tx .app{display:flex;justify-content:space-between;gap:8px;font:600 11px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.tx .t{margin:5px 0 0;font:700 14.5px/1.25 var(--display)}
+.tx .b{margin:2px 0 0;font:500 13.5px/1.3 var(--display);color:rgba(255,255,255,.82);text-wrap:pretty}
+.tx .rep{margin:9px 0 0;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.9);color:#000;font:600 13px/1.3 var(--display);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.n .x{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.16);opacity:.7}
+.n .x:hover,.n .x:focus-visible{opacity:1;background:rgba(255,255,255,.3)}
+.n .x svg{width:10px;height:10px}
 
-.bar{
-  flex:none;display:flex;align-items:center;gap:7px;height:32px;padding:0 5px 0 8px;touch-action:none;cursor:default;
-  -webkit-user-select:none;user-select:none;
-  background:linear-gradient(180deg,#0997ff 0%,#0053ee 9%,#0050ee 42%,#0066ff 86%,#0066ff 92%,#005bff 95%,#003dd7 98%,#003dd7 100%);
-  border-bottom:1px solid #0030b8;
-}
-.bar .ico{flex:none;width:18px;height:18px}
-.bar h2{margin:0;flex:1;min-width:0;font:800 14px/1 var(--display);letter-spacing:.01em;color:#fff;text-shadow:1px 1px 0 #0f1089;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb{
-  flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;cursor:pointer;
-  border:1px solid #fff;border-radius:4px;
-  background:radial-gradient(circle at 28% 22%,#7bb1ff 0%,#2a63df 55%,#1b44b8 100%);
-  box-shadow:inset 0 -1px 2px rgba(0,0,30,.35);
-}
-.tb svg{width:12px;height:12px;display:block}
-.tb:hover{filter:brightness(1.18)}
-.tb:active{filter:brightness(.85)}
-.tb--x{background:radial-gradient(circle at 28% 22%,#f4b09a 0%,#d6522b 55%,#b02808 100%)}
-.tb:focus-visible{outline:2px solid #fff;outline-offset:1px}
-
-.win__body{
-  display:flex;flex-direction:column;min-height:0;overflow:auto;
-  margin:0 4px 4px;background:var(--xp-beige);
-}
-.head{
-  display:flex;gap:16px;align-items:center;justify-content:space-between;
-  padding:18px 18px 16px 20px;background:#fff;border-bottom:1px solid #aca899;
-  box-shadow:0 1px 0 #fff;
-}
-.head h3{margin:0 0 6px;font:italic 900 clamp(22px,5.4vw,27px)/1.02 var(--display);letter-spacing:-.025em;word-spacing:.1em;color:var(--ink);text-wrap:balance}
-.head p{margin:0;font-size:13.5px;line-height:1.45;color:#3b4a5c;max-width:30ch;text-wrap:pretty}
-.head .sticker{flex:none;width:96px;height:auto;rotate:7deg;filter:drop-shadow(2px 3px 0 rgba(11,37,64,.2))}
-
-.pane{padding:18px 20px 20px;min-height:172px}
-.pane[hidden]{display:none}
-.field label{display:block;margin:0 0 7px;font-weight:700;font-size:13px}
-.field input[type=email]{
-  display:block;width:100%;height:38px;padding:0 11px;
-  font-size:16px;font-weight:500;color:#000;background:#fff;
-  border:1px solid #7f9db9;border-radius:2px;
-  box-shadow:inset 1px 1px 0 #d4d0c8;
-}
-.field input[type=email]::placeholder{color:#8794a3}
-.field input[type=email]:focus{outline:0;border-color:#2b6cc4;box-shadow:inset 1px 1px 0 #d4d0c8,0 0 0 3px rgba(51,170,225,.55)}
-.field input[aria-invalid=true]{border-color:#c0391b}
-.hint{margin:9px 0 0;font-size:12px;line-height:1.4;color:#5b6675}
-.err{display:flex;gap:7px;align-items:flex-start;margin:9px 0 0;font-size:12.5px;font-weight:700;line-height:1.35;color:#b3260c}
-.err[hidden]{display:none}
-.err svg{flex:none;width:16px;height:16px;margin-top:-1px}
+/* the drop notification */
+.final{position:absolute;z-index:3;left:12px;right:12px;top:calc(max(16px,env(safe-area-inset-top,0px)) + 234px)}
+.final[hidden]{display:none}
+.final .n{cursor:default;padding:14px 14px 14px;flex-wrap:wrap;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.5)}
+.final.in .n{animation:cardIn .8s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes cardIn{from{translate:0 -60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+.final .ic{background:var(--blue);width:42px;height:42px;border-radius:50%}
+.final .ic svg{width:26px;height:33px;fill:#fff;stroke:none}
+.final .t{font-size:19px;letter-spacing:-.01em}
+.final .b{font-size:15px}
+.rf[hidden]{display:none}
+.rf{flex:0 0 100%;display:flex;gap:8px;margin-top:12px;align-items:center}
+.rf .in{flex:1;min-width:0;display:flex;align-items:center;height:42px;padding:0 15px;border-radius:21px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.rf .in:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.rf input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#fff;font:500 16px/1 var(--display);caret-color:var(--sun)}
+.rf input::placeholder{color:rgba(255,255,255,.5)}
+.rf input:focus{outline:0}
+.rf button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,#3fd47f,var(--green) 55%,#08803c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #086a37;transition:scale .1s}
+.rf button:active{scale:.92}
+.rf button svg{width:20px;height:20px}
+.rf button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ferr{flex:0 0 100%;margin:8px 0 0;font:600 12.5px/1.3 var(--display);color:#ffb4a6}
+.ferr[hidden]{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-.xpbtn{
-  min-width:92px;height:29px;padding:0 16px;cursor:pointer;
-  font:600 13px/1 var(--display);color:#000;
-  border:1px solid #003c74;border-radius:3px;
-  background:linear-gradient(180deg,#fff 0%,#f5f4ef 55%,#dcd7ca 100%);
-  box-shadow:inset 0 -2px 0 rgba(0,0,0,.05);
-}
-.xpbtn:hover{box-shadow:inset 0 0 0 2px #f8b330,inset 0 -2px 0 rgba(0,0,0,.05)}
-.xpbtn:active{background:linear-gradient(180deg,#d6d1c3,#e8e5da);box-shadow:inset 1px 1px 2px rgba(0,0,0,.25)}
-.xpbtn--main{box-shadow:inset 0 0 0 2px #8fb4f0,inset 0 -2px 0 rgba(0,0,0,.05)}
-.xpbtn--main:hover{box-shadow:inset 0 0 0 2px #f8b330}
-.xpbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fdone{flex:0 0 100%;display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 14px;border-radius:16px;background:rgba(11,161,75,.35);font:700 14px/1.3 var(--display)}
+.fdone[hidden]{display:none}
+.fdone svg{flex:none;width:22px;height:22px}
 
-.prog{height:20px;padding:2px;background:#fff;border:1px solid #686868;border-radius:4px;box-shadow:inset 1px 1px 2px rgba(0,0,0,.2);overflow:hidden;position:relative}
-.prog b{
-  position:absolute;top:2px;bottom:2px;left:2px;width:96px;border-radius:2px;
-  background:repeating-linear-gradient(90deg,transparent 0 1px,#fff 1px 2px,transparent 2px 8px),linear-gradient(180deg,#9dec9a 0%,#37c437 40%,#1fa31f 100%);
-  background-blend-mode:normal;
-  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask-image:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);
-  animation:march 1.15s linear infinite;
-}
-@keyframes march{from{left:-100px}to{left:100%}}
-.done{display:flex;gap:16px;align-items:center}
-.done svg{flex:none;width:54px;height:54px;filter:drop-shadow(2px 3px 0 rgba(11,37,64,.22))}
-.done p{margin:0;min-width:0;font-size:13.5px;line-height:1.5;color:#3b4a5c;overflow-wrap:anywhere}
-.done strong{color:#000;font-size:15px}
-.pane[data-pane=busy]:not([hidden]){display:flex;flex-direction:column;justify-content:center}
+/* bottom quick actions */
+.bottom{position:relative;z-index:7;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 38px max(34px,env(safe-area-inset-bottom,0px))}
+.qa{display:grid;place-items:center;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s,scale .1s}
+.qa:active{scale:.92}
+.qa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.qa[aria-pressed=true]{background:#fff}
+.qa[aria-pressed=true] svg{stroke:#000}
+.home{position:absolute;left:50%;bottom:8px;translate:-50% 0;width:138px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:2}
+.phone button:focus-visible,.phone .n:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
-/* ───────── falling stickers ───────── */
-.rain{z-index:9;overflow:hidden}
-.sticker-fall{position:absolute;display:block;height:auto;will-change:transform}
+/* torch: hidden words only visible in the beam */
+.torch{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;--tx:50%;--ty:42%;touch-action:none}
+.torch.on{opacity:1;pointer-events:auto}
+.torch::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 150px at var(--tx) var(--ty),rgba(255,255,255,.16),transparent 100%)}
+.words{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle 135px at var(--tx) var(--ty),#000 42%,transparent 100%);mask-image:radial-gradient(circle 135px at var(--tx) var(--ty),#000 42%,transparent 100%)}
+.words span{position:absolute;font:italic 900 40px/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
+.words .m{font:500 13px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
 
-/* ───────── small screens ───────── */
-@media (max-width:620px){
-  .head{padding:16px 16px 14px}
-  .head .sticker{width:76px}
-  .pane{padding:16px}
+.banner{position:absolute;z-index:9;left:14px;right:14px;top:max(10px,env(safe-area-inset-top,0px));padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.94);color:#000;
+  font:600 14px/1.3 var(--display);translate:0 -140%;transition:translate .5s cubic-bezier(.2,1.3,.4,1);pointer-events:none;text-align:center}
+.banner.show{translate:0 0}
+.rain{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+
+@media (max-width:520px){
+  .scene{place-items:stretch}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .home{display:none}
 }
-@media (prefers-reduced-motion:reduce){
-  .start-wrap,.prog b{animation:none!important}
-  .win.is-opening,.win.is-closing,.win.is-wobble{animation:none!important}
-  .prog b{left:30%}
-}
+@media (max-height:700px){.time{font-size:68px;min-height:74px}.final{top:calc(max(16px,env(safe-area-inset-top,0px)) + 196px)}}
+@media (prefers-reduced-motion:reduce){.n,.list>li,.banner,.final.in .n,.phone.shake,.time svg,.rep{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
 <symbol id="logo-word" fill="#fff" viewBox="-2.52 -1.50 209.94 105.89"><defs><g id="logo-word-shape" transform="translate(-57.699 -111.773)"><path d="M 122.93 139.58 C 123.23 135.10 119.55 134.01 115.73 134.95 C 111.86 135.87 107.84 138.80 106.19 141.85 C 103.07 147.12 97.53 154.72 95.00 159.74 C 107.14 157.76 120.77 146.70 122.93 139.58 M 139.84 141.87 C 139.41 145.82 136.51 148.89 132.97 152.09 C 129.37 155.25 125.14 158.54 120.76 161.91 C 112.01 168.64 102.40 175.51 92.18 179.10 C 82.10 182.81 71.20 182.99 64.35 179.91 C 60.98 178.41 58.73 176.19 58.23 173.42 C 57.69 170.62 58.89 167.27 61.63 163.07 C 70.23 154.03 81.5 144.25 86.77 134.63 C 92.98 130.10 98.97 126.66 103.93 124.17 C 109.03 121.73 113.08 120.24 118.64 120.59 C 123.75 120.87 130.35 123.00 135.20 126.82 C 140 130.58 143.05 136.04 139.84 141.87 "/><path d="M 142.97 178.30 C 143.26 183.62 139.60 187.06 133.54 187.04 C 127.76 187.14 119.58 183.76 117.60 178.21 C 112.92 164.83 129.14 155.71 136.29 146.99 C 141.46 141.19 144.94 138.51 151.08 140.42 C 156.58 142.35 158.25 140.08 163.89 137.93 C 167.43 136.48 170.32 137.12 171.88 138.87 C 173.48 140.61 173.77 143.46 172.92 146.48 C 171.17 152.61 165.04 159.16 157.70 160.80 C 150.82 162.87 147.97 159.41 151.53 154.30 C 151.49 151.69 148.45 153.84 145.79 157.21 C 143.08 160.56 140.76 165.14 141.03 166.73 C 140.27 170.36 142.26 174.56 142.97 178.30 "/><path d="M 196.48 141.77 C 196.02 133.66 191.85 134.82 188.07 138.62 C 186.12 140.49 184.08 142.94 182.33 145.14 C 180.63 147.37 179.21 149.36 179.32 150.89 C 179.15 156.35 183.91 155.94 188.28 153.00 C 192.70 150.14 196.73 144.75 196.48 141.77 M 166.28 154.5 C 167.70 150.57 170.09 147.19 172.37 143.85 C 174.69 140.53 176.89 137.24 178.90 134.05 C 182.90 127.70 186.34 121.77 191.15 119.17 C 195.58 116.44 202.08 117.40 206.85 122.67 C 211.60 127.83 214.63 137.30 211.45 148.94 C 208.74 163.71 198.28 172.58 186.19 173.66 C 180.23 174.21 173.92 172.81 169.43 169.5 C 165.03 166.21 162.46 161.00 166.28 154.5 "/><path d="M 235.97 138.72 C 231.91 129.66 229.34 132.75 226.84 138.35 C 224.58 144.04 222.38 152.24 224.43 155.55 C 228.32 162.12 232.66 159.98 234.90 154.89 C 237.26 149.88 237.53 141.93 235.97 138.72 M 238.01 181.60 C 237.77 184.35 243.17 188.30 245.87 191.65 C 253.60 201.67 244.14 203.63 232.84 199.58 C 223.30 195.39 215.42 190.37 210.48 185.36 C 205.45 180.32 203.36 175.30 203.11 170.33 C 202.78 160.56 208.98 150.42 209.21 141.35 C 208.48 127.87 209.31 123.59 213.15 122.60 C 216.69 121.43 223.24 123.54 227.08 118.71 C 229.80 113.97 233.13 111.77 238.42 113.92 C 243.19 116.98 248.31 121.58 252.67 127.59 C 257.02 133.55 260.60 140.92 262.09 148.25 C 263.62 155.57 263.04 162.85 259.95 168.35 C 256.94 173.89 251.41 177.65 245.00 178.64 C 242.30 179.26 238.49 179.41 238.01 181.60 "/></g></defs><use href="#logo-word-shape" x="-1.016" y="7.340" opacity="0.50"/><use href="#logo-word-shape" x="0.000" y="3.684" opacity="0.50"/><use href="#logo-word-shape"/></symbol>
@@ -208,238 +168,334 @@ button,input{font:inherit;color:inherit}
 <linearGradient id="g-ok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe08f"/><stop offset=".55" stop-color="#0ba14b"/><stop offset="1" stop-color="#08803c"/></linearGradient>
 </defs>
 </svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-hour" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4c0 5 4 5 4 8s-4 3-4 8M16 4c0 5-4 5-4 8s4 3 4 8"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 6l9 6-9 6z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 8l8 6 8-6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M8 3h8l-1.5 6h-5zM9.5 9v11a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V9"/><path d="M12 12v3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+</defs></svg>
 
 <main class="scene" id="scene">
   <h1 class="sr-only">drop</h1>
+  <div class="phone" id="phone">
+    <div class="screen" id="screen">
+      <div class="wall"></div>
 
-  <div class="hero">
-    <div class="start-wrap">
-      <button class="start" id="start" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="win" aria-label="Start: prijava za prvi drop">
-        <svg class="flag" aria-hidden="true"><use href="#flag"/></svg>
-        <span>start</span>
-      </button>
+      <div class="status">
+        <span>drop</span>
+        <span class="r">
+          <svg class="sig" viewBox="0 0 18 11" fill="#fff" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="4.5" width="3" height="6.5" rx="1"/><rect x="10" y="2" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1" opacity=".3"/></svg>
+          <button class="bat" id="bat" type="button" aria-pressed="false" aria-label="Baterija 1 posto. Pritisni za štednju baterije."><span>1%</span>
+            <svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".5"/><rect id="batfill" x="2" y="2" width="2.6" height="8" rx="1.2" fill="#ff453a"/><rect x="24" y="4" width="1.8" height="4" rx=".9" fill="#fff" fill-opacity=".5"/></svg></button>
+        </span>
+      </div>
+
+      <div class="top">
+        <button class="lock" id="lock" type="button" aria-label="Vrati obavijesti"><svg viewBox="0 0 15 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="8" width="12" height="8.5" rx="2" fill="#fff"/><path d="M4 8V5.5a3.5 3.5 0 0 1 7 0V8"/></svg></button>
+        <p class="date" id="date"></p>
+        <p class="time" id="time" aria-live="off"></p>
+      </div>
+
+      <div class="nhead"><span id="nlabel">Obavijesti</span><button class="clear" id="clear" type="button">Očisti sve</button></div>
+      <ul class="list" id="list" aria-label="Obavijesti"></ul>
+
+      <div class="bottom">
+        <button class="qa" id="torch-btn" type="button" aria-pressed="false" aria-label="Svjetiljka"><svg aria-hidden="true"><use href="#i-torch"/></svg></button>
+        <button class="qa" id="cam" type="button" aria-label="Kamera"><svg aria-hidden="true"><use href="#i-cam"/></svg></button>
+      </div>
+      <div class="home" aria-hidden="true"></div>
+
+      <section class="final" id="final" hidden aria-label="drop">
+        <div class="n">
+          <div class="ic" aria-hidden="true"><svg viewBox="0 0 195 247"><use href="#logo-mono"/></svg></div>
+          <div class="tx">
+            <div class="app"><span>drop</span><time>sad</time></div>
+            <p class="t" id="f-title">Prvi drop stiže uskoro.</p>
+            <p class="b" id="f-body">Ovo ćeš moći držati u rukama. Upiši e-mail i javit ćemo ti se prvi.</p>
+          </div>
+          <form class="rf" id="form" novalidate autocomplete="on">
+            <label class="in"><span class="sr-only">E-mail adresa</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ime@mail.com" required></label>
+            <button id="go" type="submit" aria-label="Pošalji"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+            <input class="hp" id="hp-field" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </form>
+          <p class="ferr" id="ferr" role="alert" hidden></p>
+          <div class="fdone" id="fdone" hidden role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity=".55"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span id="fdone-t"></span></div>
+        </div>
+      </section>
+
+      <div class="torch" id="torch" aria-hidden="true">
+        <div class="words">
+          <span style="left:8%;top:14%;color:#f5bbd6;rotate:-8deg;font-size:54px">na papiru</span>
+          <span class="m" style="right:8%;top:25%;color:#ffde16">Nº 001</span>
+          <span style="left:12%;top:40%;color:#5cbbe7;rotate:5deg;font-size:62px">limited</span>
+          <span style="right:6%;top:52%;color:#fff;rotate:-4deg">još malo</span>
+          <span class="m" style="left:10%;top:62%;color:#0ba14b">fizički newsletter</span>
+          <span style="left:18%;top:70%;color:#ffde16;rotate:-6deg;font-size:48px">drži me</span>
+          <span style="right:10%;top:82%;color:#f5bbd6;rotate:7deg;font-size:44px">ne skrolaj</span>
+          <span class="m" style="left:8%;top:90%;color:#fff">bravo, našao si</span>
+        </div>
+      </div>
+
+      <div class="rain" id="rain" aria-hidden="true"></div>
+      <div class="banner" id="banner" role="status" aria-live="polite"></div>
     </div>
   </div>
-
-  <div class="layer rain" id="rain" aria-hidden="true"></div>
-
-  <section class="win" id="win" role="dialog" aria-labelledby="win-title" aria-describedby="win-desc" tabindex="-1" hidden>
-    <div class="bar" id="bar">
-      <svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#5cbbe7"/><use href="#logo-mono" x="8.5" y="5.5" width="16" height="20.2"/></svg>
-      <h2 id="win-title">drop.exe</h2>
-      <button class="tb" type="button" id="btn-min" aria-label="Smanji"><svg viewBox="0 0 12 12"><path d="M2 9h6" stroke="#fff" stroke-width="2.4"/></svg></button>
-      <button class="tb" type="button" id="btn-max" aria-label="Povećaj"><svg viewBox="0 0 12 12" fill="none"><rect x="2" y="2" width="8" height="8" stroke="#fff" stroke-width="1.6"/><path d="M2 2.8h8" stroke="#fff" stroke-width="2.4"/></svg></button>
-      <button class="tb tb--x" type="button" id="btn-x" aria-label="Zatvori"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    </div>
-
-    <div class="win__body" id="body" data-view="form">
-      <header class="head">
-        <div>
-          <h3 id="head-title">Prvi drop stiže uskoro.</h3>
-          <p id="win-desc">Upiši svoj e-mail. Javit ćemo ti se čim bude spremno za kupnju.</p>
-        </div>
-        <svg class="sticker" viewBox="0 0 276 148" aria-hidden="true"><ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="#5cbbe7"/><use href="#logo-word" x="33" y="20" width="210" height="106"/></svg>
-      </header>
-
-      <form class="pane" id="form" data-pane="form" novalidate autocomplete="on">
-        <div class="field">
-          <label for="email">E-mail adresa:</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ime@mail.com" required aria-describedby="hint err">
-          <p class="err" id="err" role="alert" hidden><svg aria-hidden="true"><use href="#i-err"/></svg><span id="err-txt"></span></p>
-          <p class="hint" id="hint">Koristimo ga samo za obavijest o dropu.</p>
-          <input class="hp" id="hp-field" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </div>
-        <div class="foot">
-          <button class="xpbtn xpbtn--main" type="submit" id="send">Prijavi me</button>
-          <button class="xpbtn" type="button" data-close>Zatvori</button>
-        </div>
-      </form>
-
-      <div class="pane" data-pane="busy" hidden aria-live="polite">
-        <div class="prog" role="progressbar" aria-label="Spremam tvoju prijavu"><b></b></div>
-      </div>
-
-      <div class="pane" data-pane="done" hidden aria-live="polite">
-        <div class="done">
-          <svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="url(#g-ok)" stroke="#fff" stroke-width="2.5"/><path d="M15.5 28l8 8 15.5-17.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <p>Prijavljena adresa:<br><strong id="done-mail"></strong></p>
-        </div>
-        <div class="foot"><button class="xpbtn xpbtn--main" type="button" data-close>Zatvori</button></div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <script>
 (() => {
   'use strict';
-
-  /* ── Email capture ───────────────────────────────────────────────
-     Put your form endpoint here (Formspree, Buttondown, Mailchimp,
-     Google Apps Script, your own API). It receives a JSON POST:
-       { email, source, ts }
-     While this is empty the page runs in demo mode: the address is only
-     kept in this browser's localStorage and nothing is sent anywhere.   */
+  const VARIANT = 'notifications';
+  /* ═════════ shared: storage, email capture, stickers ═════════
+     CONFIG.endpoint: put your form endpoint here (Formspree, Buttondown, Mailchimp,
+     Google Apps Script, own API). It gets a JSON POST:
+       { email, source, variant, secrets, ts }
+     Empty = demo mode (address stays in this browser's localStorage only).  */
   const CONFIG = { endpoint: '' };
-
-  const $ = (s, r = document) => r.querySelector(s);
-  const scene = $('#scene'), btn = $('#start');
-  const win = $('#win'), bar = $('#bar'), body = $('#body');
-  const form = $('#form'), email = $('#email'), err = $('#err'), errTxt = $('#err-txt'), hp = $('#hp-field');
-  const headTitle = $('#head-title'), headDesc = $('#win-desc');
-  const rain = $('#rain');
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  };
+  const found = new Set(store.get('drop:secrets:' + VARIANT, []));
+  const saveFound = () => store.set('drop:secrets:' + VARIANT, [...found]);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const copy = {
-    form: ['Prvi drop stiže uskoro.', 'Upiši svoj e-mail. Javit ćemo ti se čim bude spremno za kupnju.'],
-    busy: ['Samo trenutak.', 'Spremamo tvoju prijavu.'],
-    done: ['Zapisali smo te.', 'Javit ćemo ti se čim prvi drop bude spreman.']
-  };
-
-  /* ── window state ── */
-  function setView(v) {
-    body.dataset.view = v;
-    document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== v; });
-    headTitle.textContent = copy[v][0];
-    headDesc.textContent = copy[v][1];
-  }
-  function openWin() {
-    if (!win.hidden && !win.classList.contains('is-closing')) { email.focus(); return; }
-    if (body.dataset.view === 'done') { form.reset(); setView('form'); }
-    win.hidden = false;
-    win.classList.remove('is-closing');
-    void win.offsetWidth;
-    win.classList.add('is-opening');
-    btn.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => { if (fine) email.focus({ preventScroll: true }); else win.focus({ preventScroll: true }); });
-  }
-  function closeWin() {
-    if (win.hidden || win.classList.contains('is-closing')) return;
-    win.classList.remove('is-opening');
-    btn.setAttribute('aria-expanded', 'false');
-    const end = () => { win.hidden = true; win.classList.remove('is-closing'); btn.focus({ preventScroll: true }); };
-    if (reduce) return end();
-    win.classList.add('is-closing');
-    win.addEventListener('animationend', end, { once: true });
-  }
-  function wobble() {
-    if (reduce) return;
-    win.classList.remove('is-opening', 'is-wobble'); void win.offsetWidth; win.classList.add('is-wobble');
-  }
-
-  btn.addEventListener('click', () => (win.hidden ? openWin() : closeWin()));
-  win.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeWin));
-  $('#btn-x').addEventListener('click', closeWin);
-  $('#btn-min').addEventListener('click', closeWin);
-  $('#btn-max').addEventListener('click', wobble);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !win.hidden) closeWin(); });
-
-  /* ── drag by title bar ── */
-  let drag = null, dx = 0, dy = 0;
-  bar.addEventListener('pointerdown', e => {
-    if (e.target.closest('.tb')) return;
-    drag = { x: e.clientX, y: e.clientY, dx, dy };
-    bar.setPointerCapture(e.pointerId);
-  });
-  bar.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const s = scene.getBoundingClientRect(), w = win.getBoundingClientRect();
-    let nx = drag.dx + e.clientX - drag.x, ny = drag.dy + e.clientY - drag.y;
-    const mx = nx - dx, my = ny - dy; // proposed delta from current position
-    const left = w.left - s.left + mx, top = w.top - s.top + my;
-    if (left < -w.width + 120) nx -= left + w.width - 120;
-    if (left > s.width - 120) nx -= left - (s.width - 120);
-    if (top < 0) ny -= top;
-    if (top > s.height - 40) ny -= top - (s.height - 40);
-    dx = nx; dy = ny;
-    win.style.setProperty('--dx', dx + 'px'); win.style.setProperty('--dy', dy + 'px');
-  });
-  const endDrag = () => { drag = null; };
-  bar.addEventListener('pointerup', endDrag); bar.addEventListener('pointercancel', endDrag);
-
-  /* ── form ── */
-  const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  function showErr(msg) {
-    errTxt.textContent = msg; err.hidden = false;
-    email.setAttribute('aria-invalid', 'true'); email.focus();
-    wobble();
-  }
-  function clearErr() { err.hidden = true; email.removeAttribute('aria-invalid'); }
-  email.addEventListener('input', clearErr);
-
-  async function send(address) {
-    const payload = { email: address, source: 'drop.hr', ts: new Date().toISOString() };
+  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  async function sendEmail(address) {
+    const payload = { email: address, source: 'drop.hr', variant: VARIANT, secrets: [...found], ts: new Date().toISOString() };
     if (!CONFIG.endpoint) {
-      try {
-        const list = JSON.parse(localStorage.getItem('drop:emails') || '[]');
-        list.push(payload); localStorage.setItem('drop:emails', JSON.stringify(list));
-      } catch (_) { /* storage unavailable, demo mode only */ }
+      const list = store.get('drop:emails', []); list.push(payload); store.set('drop:emails', list);
       console.info('[drop] demo mode: set CONFIG.endpoint to collect emails.', payload);
       return;
     }
     const res = await fetch(CONFIG.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
   }
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const v = email.value.trim();
-    if (!valid(v)) { showErr('Upiši ispravnu e-mail adresu.'); return; }
-    clearErr();
-    setView('busy');
-    const t0 = performance.now();
-    let ok = true;
-    if (!hp.value) { try { await send(v); } catch (_) { ok = false; } }   // honeypot filled = bot, fake success
-    await sleep(Math.max(0, 1500 - (performance.now() - t0)));
-    if (ok) { $('#done-mail').textContent = v; setView('done'); dropStickers(); win.querySelector('[data-pane=done] .xpbtn').focus({ preventScroll: true }); }
-    else { setView('form'); showErr('Nešto nije u redu. Pokušaj ponovno.'); }
-  });
-
-  /* ── falling stickers ── */
   const WAYS = [
     { bg: '#5cbbe7' },
+    { bg: '#5cbbe7', kind: 'circle' },
+    { bg: '#0b7e4b', kind: 'circle' },
     { bg: '#0ba14b' },
     { bg: '#0ba14b', ring: '#ffde16' },
     { bg: '#bf9b30', ring: '#ffdc73' },
-    { bg: '#f5bbd6' },
-    { bg: '#0b7e4b' }
+    { bg: '#f5bbd6' }
   ];
-  const sticker = w => `<svg viewBox="0 0 276 148" aria-hidden="true">${
-    w.ring ? `<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="${w.ring}"/><ellipse cx="138" cy="74" rx="125" ry="61.5" fill="${w.bg}"/>`
-           : `<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="${w.bg}"/>`
-  }<use href="#logo-word" x="33" y="20" width="210" height="106"/></svg>`;
+  const aspect = w => (w.kind === 'circle' ? 1 : 148 / 276);
+  function stickerSVG(w) {
+    if (w.kind === 'circle') return '<svg viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="160" fill="' + w.bg + '"/><use href="#logo-mono" x="80" y="58" width="160" height="202"/></svg>';
+    return '<svg viewBox="0 0 276 148" aria-hidden="true">' + (w.ring
+      ? '<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="' + w.ring + '"/><ellipse cx="138" cy="74" rx="125" ry="61.5" fill="' + w.bg + '"/>'
+      : '<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="' + w.bg + '"/>') + '<use href="#logo-word" x="33" y="20" width="210" height="106"/></svg>';
+  }
   let rained = 0;
-  function dropStickers() {
-    if (rained > 60) return;
-    const W = scene.clientWidth, H = scene.clientHeight;
-    const n = W < 620 ? 14 : 24;
-    const base = Math.max(86, Math.min(150, W * .1));
+  function rainStickers(layer, count) {
+    if (rained > 240) return;
+    const W = layer.clientWidth, H = layer.clientHeight;
+    const n = count || (W < 620 ? 14 : 24), base = Math.max(W < 500 ? 60 : 86, Math.min(150, W * .1));
     for (let i = 0; i < n; i++) {
-      const w = base * (.75 + Math.random() * .6), h = w * 148 / 276;
+      const way = WAYS[(Math.random() * WAYS.length) | 0];
+      const w = base * (.75 + Math.random() * .6) * (way.kind === 'circle' ? .62 : 1), h = w * aspect(way);
       const x = Math.random() * (W - w), land = H * (.7 + Math.random() * .24) - h / 2;
       const rot = (Math.random() - .5) * 56, spin = (Math.random() - .5) * 240;
       const el = document.createElement('div');
-      el.className = 'sticker-fall';
-      el.style.cssText = `left:${x}px;top:${land}px;width:${w}px;z-index:${Math.round(land)};rotate:${rot}deg`;
-      el.innerHTML = sticker(WAYS[(Math.random() * WAYS.length) | 0]);
-      el.firstChild.style.display = 'block';
-      rain.appendChild(el);
-      rained++;
+      el.style.cssText = 'position:absolute;left:' + x + 'px;top:' + land + 'px;width:' + w + 'px;z-index:' + Math.round(land) + ';rotate:' + rot + 'deg;will-change:transform';
+      el.innerHTML = stickerSVG(way); el.firstChild.style.display = 'block';
+      layer.appendChild(el); rained++;
       if (reduce) continue;
       const from = -(land + h + 60);
       el.animate([
-        { transform: `translateY(${from}px) rotate(${spin}deg)`, offset: 0, easing: 'cubic-bezier(.55,0,.9,.55)' },
+        { transform: 'translateY(' + from + 'px) rotate(' + spin + 'deg)', offset: 0, easing: 'cubic-bezier(.55,0,.9,.55)' },
         { transform: 'translateY(0) rotate(0deg)', offset: .62, easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { transform: `translateY(${-h * .32}px) rotate(${spin * .06}deg)`, offset: .8, easing: 'cubic-bezier(.6,0,.9,.6)' },
+        { transform: 'translateY(' + (-h * .32) + 'px) rotate(' + (spin * .06) + 'deg)', offset: .8, easing: 'cubic-bezier(.6,0,.9,.6)' },
         { transform: 'translateY(0) rotate(0deg)', offset: 1 }
       ], { duration: 1500 + Math.random() * 700, delay: i * 65 + Math.random() * 120, fill: 'backwards' });
     }
   }
+
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const screen = $('#screen'), phone = $('#phone'), list = $('#list'), finalEl = $('#final'), clearBtn = $('#clear'), banner = $('#banner'), rain = $('#rain');
+  const NOTIFS = [
+    { app: 'Feed', c: '#ff5d73', i: 'heart', t: '47 novih lajkova', b: 'Nitko od njih ne zna tko si.', when: 'sad' },
+    { app: 'Stories', c: '#8b5cf6', i: 'ring', t: 'Marko je objavio story', b: 'Isti kao jučer, samo s drugim filterom.', when: '2 min' },
+    { app: 'Screen Time', c: '#f59e0b', i: 'hour', t: 'Danas: 7 h 42 min', b: 'To je 31% više nego prošli tjedan.', when: '5 min' },
+    { app: 'Streak', c: '#f97316', i: 'flame', t: 'Streak od 312 dana', b: 'Nestaje za 1 sat. Nemoj ga izgubiti.', when: '12 min' },
+    { app: 'Clips', c: '#06b6d4', i: 'play', t: 'Napravljeno baš za tebe', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
+    { app: 'Mail', c: '#3b82f6', i: 'mail', t: '1.843 nepročitane poruke', b: 'Pretplati se. Odjavi se. Pretplati se opet.', when: '1 h' },
+    { app: 'Chat', c: '#10b981', i: 'chat', t: 'Mama', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
+    { app: 'Podsjetnik', c: '#ef4444', i: 'bell', t: 'Pogledati nešto što nije ekran', b: 'Ponavlja se svaki dan. Nikad završeno.', when: '3 h' }
+  ];
+  const SECRETS = { torch: 'svjetiljka', camera: 'kamera', lowpower: 'štednja baterije', clock: 'sat', mama: 'mama', refill: 'katanac', rain: 'kiša' };
+  const TOTAL = 7;
+
+  /* banner + secrets */
+  let banT = 0;
+  function say(text) { banner.textContent = text; banner.classList.add('show'); clearTimeout(banT); banT = setTimeout(() => banner.classList.remove('show'), 3000); }
+  function discover(id) {
+    if (found.has(id)) return false;
+    found.add(id); saveFound(); say('tajna pronađena: ' + SECRETS[id] + ' (' + found.size + '/' + TOTAL + ')'); return true;
+  }
+
+  /* clock + date */
+  const dateEl = $('#date'), timeEl = $('#time');
+  let clockOverride = false;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function tick() {
+    const d = new Date();
+    dateEl.textContent = cap(new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d));
+    if (!clockOverride) timeEl.innerHTML = '<button type="button" id="clock-btn" aria-label="Vrijeme">' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</button>';
+  }
+  tick(); setInterval(tick, 1000);
+  let taps = 0, tapT = 0;
+  timeEl.addEventListener('click', e => {
+    if (!e.target.closest('#clock-btn')) return;
+    taps++; clearTimeout(tapT); tapT = setTimeout(() => { taps = 0; }, 700);
+    if (taps >= 3) {
+      taps = 0; clockOverride = true;
+      timeEl.innerHTML = '<svg aria-hidden="true"><use href="#logo-word"/></svg>';
+      discover('clock'); setTimeout(() => { clockOverride = false; tick(); }, 3200);
+    }
+  });
+
+  /* notifications */
+  const X = '<svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
+  function card(n) {
+    const li = document.createElement('li');
+    li.innerHTML = '<div class="n" tabindex="0" role="group" aria-label="' + n.app + ': ' + n.t + '">' +
+      '<div class="ic" style="background:' + n.c + '"><svg aria-hidden="true"><use href="#i-' + n.i + '"/></svg></div>' +
+      '<div class="tx"><div class="app"><span>' + n.app + '</span><span>' + n.when + '</span></div><p class="t">' + n.t + '</p><p class="b">' + n.b + '</p></div>' +
+      '<button class="x" type="button" aria-label="Obriši obavijest">' + X + '</button></div>';
+    li._mama = !!n.mama; return li;
+  }
+  function fill() { list.innerHTML = ''; NOTIFS.forEach(n => list.appendChild(card(n))); }
+  function dismiss(li, dir) {
+    if (li._gone) return; li._gone = true;
+    const c = li.firstElementChild;
+    if (reduce) { li.remove(); check(); return; }
+    c.classList.remove('drag'); c.style.translate = (dir * 118) + '% 0'; c.style.opacity = 0;
+    setTimeout(() => { li.classList.add('collapse'); setTimeout(() => { li.remove(); check(); }, 300); }, 230);
+  }
+  function check() {
+    clearBtn.hidden = list.children.length === 0;
+    if (list.children.length === 0 && finalEl.hidden) showFinal();
+  }
+  function showFinal() {
+    screen.classList.add('cleared');
+    setTimeout(() => { finalEl.hidden = false; finalEl.classList.remove('in'); void finalEl.offsetWidth; finalEl.classList.add('in'); if (fine) $('#email').focus({ preventScroll: true }); }, reduce ? 0 : 450);
+  }
+  clearBtn.addEventListener('click', () => {
+    [...list.children].forEach((li, i) => setTimeout(() => dismiss(li, i % 2 ? 1 : -1), reduce ? 0 : i * 70));
+  });
+
+  /* swipe to dismiss */
+  let sw = null;
+  list.addEventListener('pointerdown', e => {
+    if (e.target.closest('.x')) return;
+    const c = e.target.closest('.n'); if (!c || sw) return;
+    sw = { c, li: c.parentNode, id: e.pointerId, x0: e.clientX, t0: performance.now(), dx: 0, moved: false };
+    try { c.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  list.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    sw.dx = e.clientX - sw.x0;
+    if (Math.abs(sw.dx) > 6) { sw.moved = true; sw.c.classList.add('drag'); }
+    if (sw.moved) { sw.c.style.translate = sw.dx + 'px 0'; sw.c.style.opacity = 1 - Math.min(.6, Math.abs(sw.dx) / 320); }
+  });
+  function endSwipe(e) {
+    if (!sw || (e && e.pointerId !== sw.id)) return;
+    const s = sw; sw = null; s.c.classList.remove('drag');
+    const v = Math.abs(s.dx) / Math.max(1, performance.now() - s.t0);
+    if (s.moved && (Math.abs(s.dx) > 90 || v > .6)) { dismiss(s.li, s.dx > 0 ? 1 : -1); return; }
+    s.c.style.translate = ''; s.c.style.opacity = '';
+    if (!s.moved && s.li._mama) mama(s.li);
+  }
+  list.addEventListener('pointerup', endSwipe); list.addEventListener('pointercancel', endSwipe);
+  list.addEventListener('click', e => { const b = e.target.closest('.x'); if (b) dismiss(b.closest('li'), 1); });
+  list.addEventListener('keydown', e => {
+    const c = e.target.closest && e.target.closest('.n'); if (!c || e.target !== c) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(c.parentNode, 1); }
+    if ((e.key === 'Enter' || e.key === ' ') && c.parentNode._mama) { e.preventDefault(); mama(c.parentNode); }
+  });
+
+  /* hidden: tap Mama */
+  function mama(li) {
+    if (li._replied) return; li._replied = true;
+    const tx = li.querySelector('.tx'), r = document.createElement('p'); r.className = 'rep'; r.textContent = 'Živ sam, mama. Čekam drop.'; tx.appendChild(r);
+    discover('mama');
+  }
+
+  /* hidden: lock icon refills the noise */
+  $('#lock').addEventListener('click', () => {
+    if (!list.children.length || !finalEl.hidden) {
+      finalEl.hidden = true; screen.classList.remove('cleared'); fill(); clearBtn.hidden = false; discover('refill');
+    }
+  });
+
+  /* hidden: battery = low power mode (the colour drains out) */
+  const bat = $('#bat');
+  bat.addEventListener('click', () => {
+    const on = screen.classList.toggle('lp'); bat.setAttribute('aria-pressed', on);
+    $('#batfill').setAttribute('fill', on ? '#ffd60a' : '#ff453a');
+    if (on) discover('lowpower');
+  });
+
+  /* hidden: camera says no */
+  $('#cam').addEventListener('click', () => {
+    say('Ne treba ti kamera. Treba ti papir.');
+    if (!reduce) { phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); }
+    discover('camera');
+  });
+
+  /* hidden: flashlight reveals words in the dark */
+  const torch = $('#torch'), tbtn = $('#torch-btn');
+  function setTorch(on) {
+    torch.classList.toggle('on', on); tbtn.setAttribute('aria-pressed', on); torch.setAttribute('aria-hidden', !on);
+    if (on) discover('torch');
+  }
+  tbtn.addEventListener('click', () => setTorch(!torch.classList.contains('on')));
+  function aim(e) {
+    const r = torch.getBoundingClientRect();
+    torch.style.setProperty('--tx', (e.clientX - r.left) + 'px'); torch.style.setProperty('--ty', (e.clientY - r.top) + 'px');
+  }
+  torch.addEventListener('pointermove', aim); torch.addEventListener('pointerdown', aim);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && torch.classList.contains('on')) setTorch(false); });
+
+  /* hidden: konami = stickers */
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kpos = 0;
+  addEventListener('keydown', e => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kpos = (k === KONAMI[kpos]) ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
+    if (kpos === KONAMI.length) { kpos = 0; rainStickers(rain, 34); discover('rain'); }
+  });
+
+  /* signup = quick reply */
+  const form = $('#form'), email = $('#email'), hp = $('#hp-field'), ferr = $('#ferr');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!validEmail(v)) { ferr.textContent = 'Upiši ispravnu e-mail adresu.'; ferr.hidden = false; email.focus(); return; }
+    ferr.hidden = true; $('#go').disabled = true; email.disabled = true;
+    const t0 = performance.now(); let ok = true;
+    if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
+    await sleep(Math.max(0, 900 - (performance.now() - t0)));
+    if (ok) {
+      form.hidden = true; $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo ti se čim prvi drop bude spreman.';
+      $('#fdone-t').textContent = v; $('#fdone').hidden = false; rainStickers(rain, 16);
+    } else { $('#go').disabled = false; email.disabled = false; ferr.textContent = 'Nešto nije u redu. Pokušaj ponovno.'; ferr.hidden = false; }
+  });
+  email.addEventListener('input', () => { ferr.hidden = true; });
+
+  fill();
 })();
 </script>
 </body>

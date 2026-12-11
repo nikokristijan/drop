@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>drop</title>
+<meta name="description" content="drop je fizički newsletter koji vraća digitaliziranu umjetnost i medije u fizičku kopiju. Limited edition. Prijavi se za prvi drop.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="drop">
+<meta property="og:description" content="Fizički newsletter. Limited edition. Prijavi se za prvi drop.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+/* LAYOUT CONCEPT
+   A black screen and one sheet of stickers. Peel the stickers off and slap them anywhere.
+   The only form is a label-maker strip at the bottom of the sheet. */
+@font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(../assets/fonts/libre-franklin-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(../assets/fonts/libre-franklin-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Franklin";font-style:italic;font-weight:100 900;font-display:swap;src:url(../assets/fonts/libre-franklin-latin-ext-wght-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Franklin";font-style:italic;font-weight:100 900;font-display:swap;src:url(../assets/fonts/libre-franklin-latin-wght-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/dm-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/dm-mono-latin-500-normal.woff2) format("woff2")}
+
+:root{
+  --ink:#0d0d0d;
+  --paper:#f3f4f4;
+  --blue:#5cbbe7; --green:#0ba14b; --green-deep:#0b7e4b; --sun:#ffde16; --pink:#f5bbd6; --gold:#bf9b30;
+  --display:"Franklin","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#000;color:#fff;font:500 15px/1.4 var(--display);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.scene{position:relative;width:100%;height:100%;min-height:440px;overflow:hidden;isolation:isolate;background:#000;
+  --sw:min(420px,86vw,calc((100vh - 64px) / 1.6));-webkit-user-select:none;user-select:none}
+.scene input{-webkit-user-select:text;user-select:text}
+.stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1200px}
+.layer{position:absolute;inset:0;pointer-events:none}
+
+.count{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));
+  font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#5a5a5a;transition:color .4s}
+.count.has{color:#9a9a9a}
+.count.all{color:var(--sun)}
+
+/* ── the sheet ── */
+.tilt{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out;
+  animation:sheetIn .9s cubic-bezier(.2,1.1,.3,1) .1s both}
+@keyframes sheetIn{from{opacity:0;translate:0 40px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+.sheet{position:relative;width:var(--sw);aspect-ratio:100/160;rotate:-2deg;border-radius:calc(var(--sw)*.045);
+  background:
+    radial-gradient(120% 80% at 20% 0%,#fff 0%,transparent 60%),
+    var(--paper);
+  color:var(--ink);
+  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 90px rgba(255,255,255,.07),0 30px 60px rgba(0,0,0,.7);
+  transition:rotate .5s cubic-bezier(.2,1.2,.3,1)}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:multiply;opacity:.13;transition:opacity .6s;
+  background:conic-gradient(from 0deg at var(--mx,30%) var(--my,20%),#ff9ad5,#ffe45e,#7cf0c4,#67d3ff,#a78bfa,#ff9ad5)}
+.sheet.holo::before{opacity:.5;animation:spinholo 6s linear infinite}
+@keyframes spinholo{to{filter:hue-rotate(360deg)}}
+.sheet-tag{position:absolute;top:2.1%;font:500 clamp(8px,calc(var(--sw)*.026),10px)/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#7b7e82}
+.sheet-tag.l{left:5%}.sheet-tag.r{right:5%}
+.slots{position:absolute;inset:0}
+.slot{position:absolute;border:1.5px dashed rgba(13,13,13,.22);border-radius:50%;background:rgba(13,13,13,.035)}
+.stk{position:absolute;inset:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;outline:0}
+.stk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 0 rgba(0,0,0,.22));transition:filter .15s}
+.stk:focus-visible svg{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 6px #5cbbe7)}
+.stk.placed{position:absolute;inset:auto;z-index:20}
+.stk.held{cursor:grabbing}
+.stk.held svg{filter:drop-shadow(0 16px 12px rgba(0,0,0,.5))}
+.stk.copy{aspect-ratio:var(--ar)}
+.stk{transition:rotate .2s ease-out}
+
+/* ── label-maker strip = the form ── */
+.tape-row{position:absolute;left:5.5%;right:5.5%;top:88.2%;height:7.4%;display:flex;gap:2.4%}
+.tape{position:relative;flex:1;min-width:0;display:flex;align-items:center;border-radius:5px;background:linear-gradient(180deg,#232323,#0d0d0d);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 rgba(0,0,0,.35);overflow:hidden}
+.tape::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.025) 6px 7px)}
+.tape-k{flex:none;align-self:stretch;display:grid;place-items:center;padding:0 clamp(8px,3.2%,14px);border-right:1px dashed rgba(255,255,255,.22);
+  font:500 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#8d8d8d}
+.tape input{flex:1;min-width:0;height:100%;padding:0 12px;border:0;background:transparent;color:#fff;font:400 16px/1 var(--mono);letter-spacing:-.01em;caret-color:var(--sun)}
+.tape input::placeholder{color:#6b6b6b}
+.tape input:focus{outline:0}
+.tape:focus-within{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 2px var(--blue)}
+.tape-msg{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;background:#0d0d0d;font:500 12.5px/1.2 var(--mono);letter-spacing:.04em;color:#fff;
+  opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tape-msg.on{opacity:1}
+.tape-msg.bad{color:#ff8d7a}
+.tape-msg.busy::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--green) 0 14px,transparent 14px 22px);animation:feed .5s linear infinite}
+@keyframes feed{to{background-position:22px 0}}
+.go{flex:none;aspect-ratio:1;height:100%;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 24%,#3fd47f,var(--green) 55%,#08803c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #086a37,0 5px 0 rgba(0,0,0,.25);transition:translate .08s,box-shadow .08s,filter .15s}
+.go:hover{filter:brightness(1.1)}
+.go:active{translate:0 3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 #086a37}
+.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.go svg{width:46%;height:46%}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+.rain{z-index:30;overflow:hidden}
+.toast{position:absolute;z-index:40;left:50%;top:max(16px,env(safe-area-inset-top,0px));translate:-50% -20px;opacity:0;pointer-events:none;
+  padding:9px 14px;border-radius:999px;background:#fff;color:#000;font:500 12px/1.2 var(--mono);letter-spacing:.06em;white-space:nowrap;
+  transition:translate .4s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+.toast.show{translate:-50% 0;opacity:1}
+
+@media (max-width:520px){.sheet-tag{display:none}}
+@media (prefers-reduced-motion:reduce){.tilt,.sheet,.stk,.tape-msg.busy::after,.sheet.holo::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="logo-word" fill="#fff" viewBox="-2.52 -1.50 209.94 105.89"><defs><g id="logo-word-shape" transform="translate(-57.699 -111.773)"><path d="M 122.93 139.58 C 123.23 135.10 119.55 134.01 115.73 134.95 C 111.86 135.87 107.84 138.80 106.19 141.85 C 103.07 147.12 97.53 154.72 95.00 159.74 C 107.14 157.76 120.77 146.70 122.93 139.58 M 139.84 141.87 C 139.41 145.82 136.51 148.89 132.97 152.09 C 129.37 155.25 125.14 158.54 120.76 161.91 C 112.01 168.64 102.40 175.51 92.18 179.10 C 82.10 182.81 71.20 182.99 64.35 179.91 C 60.98 178.41 58.73 176.19 58.23 173.42 C 57.69 170.62 58.89 167.27 61.63 163.07 C 70.23 154.03 81.5 144.25 86.77 134.63 C 92.98 130.10 98.97 126.66 103.93 124.17 C 109.03 121.73 113.08 120.24 118.64 120.59 C 123.75 120.87 130.35 123.00 135.20 126.82 C 140 130.58 143.05 136.04 139.84 141.87 "/><path d="M 142.97 178.30 C 143.26 183.62 139.60 187.06 133.54 187.04 C 127.76 187.14 119.58 183.76 117.60 178.21 C 112.92 164.83 129.14 155.71 136.29 146.99 C 141.46 141.19 144.94 138.51 151.08 140.42 C 156.58 142.35 158.25 140.08 163.89 137.93 C 167.43 136.48 170.32 137.12 171.88 138.87 C 173.48 140.61 173.77 143.46 172.92 146.48 C 171.17 152.61 165.04 159.16 157.70 160.80 C 150.82 162.87 147.97 159.41 151.53 154.30 C 151.49 151.69 148.45 153.84 145.79 157.21 C 143.08 160.56 140.76 165.14 141.03 166.73 C 140.27 170.36 142.26 174.56 142.97 178.30 "/><path d="M 196.48 141.77 C 196.02 133.66 191.85 134.82 188.07 138.62 C 186.12 140.49 184.08 142.94 182.33 145.14 C 180.63 147.37 179.21 149.36 179.32 150.89 C 179.15 156.35 183.91 155.94 188.28 153.00 C 192.70 150.14 196.73 144.75 196.48 141.77 M 166.28 154.5 C 167.70 150.57 170.09 147.19 172.37 143.85 C 174.69 140.53 176.89 137.24 178.90 134.05 C 182.90 127.70 186.34 121.77 191.15 119.17 C 195.58 116.44 202.08 117.40 206.85 122.67 C 211.60 127.83 214.63 137.30 211.45 148.94 C 208.74 163.71 198.28 172.58 186.19 173.66 C 180.23 174.21 173.92 172.81 169.43 169.5 C 165.03 166.21 162.46 161.00 166.28 154.5 "/><path d="M 235.97 138.72 C 231.91 129.66 229.34 132.75 226.84 138.35 C 224.58 144.04 222.38 152.24 224.43 155.55 C 228.32 162.12 232.66 159.98 234.90 154.89 C 237.26 149.88 237.53 141.93 235.97 138.72 M 238.01 181.60 C 237.77 184.35 243.17 188.30 245.87 191.65 C 253.60 201.67 244.14 203.63 232.84 199.58 C 223.30 195.39 215.42 190.37 210.48 185.36 C 205.45 180.32 203.36 175.30 203.11 170.33 C 202.78 160.56 208.98 150.42 209.21 141.35 C 208.48 127.87 209.31 123.59 213.15 122.60 C 216.69 121.43 223.24 123.54 227.08 118.71 C 229.80 113.97 233.13 111.77 238.42 113.92 C 243.19 116.98 248.31 121.58 252.67 127.59 C 257.02 133.55 260.60 140.92 262.09 148.25 C 263.62 155.57 263.04 162.85 259.95 168.35 C 256.94 173.89 251.41 177.65 245.00 178.64 C 242.30 179.26 238.49 179.41 238.01 181.60 "/></g></defs><use href="#logo-word-shape" x="-1.016" y="7.340" opacity="0.50"/><use href="#logo-word-shape" x="0.000" y="3.684" opacity="0.50"/><use href="#logo-word-shape"/></symbol>
+<symbol id="logo-mono" fill="#fff" viewBox="-1.50 -1.50 195.12 246.79"><defs><g id="logo-mono-shape" transform="translate(-57.750 -39.102)"><path d="M 150.09 81.18 C 144.91 61.87 129.03 74.72 130.13 86.07 C 130.14 86.16 130.14 86.23 130.15 86.32 C 130.28 95.13 130.77 106.66 131.20 114.85 C 131.33 117.00 133.75 118.53 136.01 117.87 C 147.67 114.86 152.24 96.51 150.22 81.83 C 150.19 81.61 150.15 81.39 150.09 81.18 M 174.37 85.07 C 177.72 101.72 173.54 117.99 166.03 128.63 C 158.45 139.59 147.55 144.92 135.87 147.14 C 124.22 149.30 111.80 148.34 101.78 145.66 C 91.88 142.56 84.39 137.74 85.30 122.73 C 85.31 122.53 85.35 122.32 85.44 122.10 C 91.05 107.02 98.01 95.23 98.35 75.74 C 98.37 75.13 98.55 74.48 98.93 73.85 C 109.06 60.02 123.03 42.20 139.58 41.10 C 155.33 39.10 173.67 53.82 174.26 84.06 C 174.27 84.40 174.31 84.75 174.37 85.07 "/><path d="M 202.10 154.03 C 202.11 154.37 202.07 154.73 201.99 155.07 C 197.75 172.70 169.63 168.75 166.72 153.64 C 162.67 136.33 172.93 119.76 174.48 98.83 C 176.10 85.11 179.67 78.06 189.64 79.44 C 199.12 80.60 199.95 74.41 207.94 65.25 C 218.25 53.71 227.78 57.66 232.04 69.62 C 236.21 81.25 235.12 100.88 222.12 112.92 C 222.03 113.00 221.95 113.09 221.87 113.17 C 211.73 123.58 204.82 119.36 204.05 108.84 C 203.94 107.54 203.45 106.43 202.64 105.89 C 197.54 102.64 196.83 130.51 197.96 135.67 C 198.00 135.87 198.04 136.05 198.06 136.25 C 198.72 142.57 201.96 148.58 202.10 154.03 "/><path d="M 118.42 160.33 C 116.71 138.46 83.24 163.22 87.02 171.60 C 94.73 186.46 120.15 167.92 118.42 160.33 M 59.99 183.35 C 57.75 175.00 66.75 161.98 78.03 152.53 C 89.5 142.79 103.23 136.63 114.79 135.5 C 138.37 133.37 152.41 150.08 145.19 179.63 C 145.16 179.72 145.14 179.82 145.13 179.92 C 143.12 200.46 124.89 209.25 103.64 208.59 C 82.99 208.03 59.32 198.02 59.99 183.35 "/><path d="M 188.61 183.99 C 180.70 158.74 161.87 187.28 167.62 199.25 C 178.94 224.01 192.29 194.41 188.61 183.99 M 182.55 244.21 C 181.07 247.98 187.07 256.02 189.02 261.76 C 194.69 278.55 172.88 276.23 158.75 266.34 C 158.34 266.05 157.94 265.73 157.56 265.37 C 136.60 245.81 133.28 226 134.65 209.64 C 136.15 193.06 142.34 179.94 143.12 168.36 C 143.13 168.21 143.13 168.05 143.12 167.90 C 142.59 133.48 160.59 160.30 179.96 155.90 C 180.14 155.85 180.31 155.78 180.47 155.71 C 187.80 152.36 195.57 150.44 204.89 153.23 C 205.14 153.31 205.39 153.40 205.62 153.52 C 223.23 160.03 233.07 185.36 230.28 207.35 C 228.02 229.42 213.13 248.14 193.75 243.39 C 189.64 242.99 184.11 241.34 182.55 244.21 "/></g></defs><use href="#logo-mono-shape" x="9.426" y="2.891" opacity="0.48"/><use href="#logo-mono-shape" x="4.223" y="1.445" opacity="0.48"/><use href="#logo-mono-shape"/></symbol>
+<symbol id="flag" viewBox="0 0 40 40">
+  <path fill="#f5bbd6" d="M3 7C8 3.5 12 10 18.5 6.5L18.5 18C12 21.5 8 15 3 18.5Z"/>
+  <path fill="#ffde16" d="M21.5 6C27 3 31 8.5 37 5L37 16.5C31 20 27 14.5 21.5 17.5Z"/>
+  <path fill="#5cbbe7" d="M3 21.5C8 18 12 24.5 18.5 21L18.5 32.5C12 36 8 29.5 3 33Z"/>
+  <path fill="#fff" d="M21.5 20.5C27 17.5 31 23 37 19.5L37 31C31 34.5 27 29 21.5 32Z"/>
+</symbol>
+<symbol id="i-err" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.3" fill="#d6522b" stroke="#fff" stroke-width="1"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<linearGradient id="g-ok" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe08f"/><stop offset=".55" stop-color="#0ba14b"/><stop offset="1" stop-color="#08803c"/></linearGradient>
+</defs>
+</svg>
+
+<main class="scene" id="scene">
+  <h1 class="sr-only">drop</h1>
+  <div class="count" id="count" aria-live="polite">naljepnice 0/7</div>
+
+  <div class="stage">
+    <div class="tilt" id="tilt">
+      <div class="sheet" id="sheet">
+        <span class="sheet-tag l">Nº 001</span><span class="sheet-tag r">Limited edition</span>
+        <div class="slots" id="slots"></div>
+        <form class="tape-row" id="form" novalidate autocomplete="on">
+          <div class="tape">
+            <span class="tape-k" aria-hidden="true">mail</span>
+            <label class="sr-only" for="email">E-mail adresa</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ime@mail.com" required>
+            <span class="tape-msg" id="msg" role="status" aria-live="polite"></span>
+          </div>
+          <button class="go" id="go" type="submit" aria-label="Prijavi me za prvi drop"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5.5L19.5 12 13 18.5"/></svg></button>
+          <input class="hp" id="hp-field" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer rain" id="rain" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const VARIANT = 'stickers';
+  /* ═════════ shared: storage, email capture, stickers ═════════
+     CONFIG.endpoint: put your form endpoint here (Formspree, Buttondown, Mailchimp,
+     Google Apps Script, own API). It gets a JSON POST:
+       { email, source, variant, secrets, ts }
+     Empty = demo mode (address stays in this browser's localStorage only).  */
+  const CONFIG = { endpoint: '' };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  };
+  const found = new Set(store.get('drop:secrets:' + VARIANT, []));
+  const saveFound = () => store.set('drop:secrets:' + VARIANT, [...found]);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  async function sendEmail(address) {
+    const payload = { email: address, source: 'drop.hr', variant: VARIANT, secrets: [...found], ts: new Date().toISOString() };
+    if (!CONFIG.endpoint) {
+      const list = store.get('drop:emails', []); list.push(payload); store.set('drop:emails', list);
+      console.info('[drop] demo mode: set CONFIG.endpoint to collect emails.', payload);
+      return;
+    }
+    const res = await fetch(CONFIG.endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+  const WAYS = [
+    { bg: '#5cbbe7' },
+    { bg: '#5cbbe7', kind: 'circle' },
+    { bg: '#0b7e4b', kind: 'circle' },
+    { bg: '#0ba14b' },
+    { bg: '#0ba14b', ring: '#ffde16' },
+    { bg: '#bf9b30', ring: '#ffdc73' },
+    { bg: '#f5bbd6' }
+  ];
+  const aspect = w => (w.kind === 'circle' ? 1 : 148 / 276);
+  function stickerSVG(w) {
+    if (w.kind === 'circle') return '<svg viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="160" fill="' + w.bg + '"/><use href="#logo-mono" x="80" y="58" width="160" height="202"/></svg>';
+    return '<svg viewBox="0 0 276 148" aria-hidden="true">' + (w.ring
+      ? '<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="' + w.ring + '"/><ellipse cx="138" cy="74" rx="125" ry="61.5" fill="' + w.bg + '"/>'
+      : '<ellipse cx="138" cy="74" rx="137.5" ry="73.5" fill="' + w.bg + '"/>') + '<use href="#logo-word" x="33" y="20" width="210" height="106"/></svg>';
+  }
+  let rained = 0;
+  function rainStickers(layer, count) {
+    if (rained > 240) return;
+    const W = layer.clientWidth, H = layer.clientHeight;
+    const n = count || (W < 620 ? 14 : 24), base = Math.max(W < 500 ? 60 : 86, Math.min(150, W * .1));
+    for (let i = 0; i < n; i++) {
+      const way = WAYS[(Math.random() * WAYS.length) | 0];
+      const w = base * (.75 + Math.random() * .6) * (way.kind === 'circle' ? .62 : 1), h = w * aspect(way);
+      const x = Math.random() * (W - w), land = H * (.7 + Math.random() * .24) - h / 2;
+      const rot = (Math.random() - .5) * 56, spin = (Math.random() - .5) * 240;
+      const el = document.createElement('div');
+      el.style.cssText = 'position:absolute;left:' + x + 'px;top:' + land + 'px;width:' + w + 'px;z-index:' + Math.round(land) + ';rotate:' + rot + 'deg;will-change:transform';
+      el.innerHTML = stickerSVG(way); el.firstChild.style.display = 'block';
+      layer.appendChild(el); rained++;
+      if (reduce) continue;
+      const from = -(land + h + 60);
+      el.animate([
+        { transform: 'translateY(' + from + 'px) rotate(' + spin + 'deg)', offset: 0, easing: 'cubic-bezier(.55,0,.9,.55)' },
+        { transform: 'translateY(0) rotate(0deg)', offset: .62, easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: 'translateY(' + (-h * .32) + 'px) rotate(' + (spin * .06) + 'deg)', offset: .8, easing: 'cubic-bezier(.6,0,.9,.6)' },
+        { transform: 'translateY(0) rotate(0deg)', offset: 1 }
+      ], { duration: 1500 + Math.random() * 700, delay: i * 65 + Math.random() * 120, fill: 'backwards' });
+    }
+  }
+
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const scene = $('#scene'), sheet = $('#sheet'), tilt = $('#tilt'), slotsEl = $('#slots'), countEl = $('#count'), rain = $('#rain');
+  const form = $('#form'), email = $('#email'), msg = $('#msg'), hp = $('#hp-field'), toastEl = $('#toast');
+  const U = { h: 160 };
+  /* [way, centre x, centre y, width] in sheet units (sheet = 100 x 160) */
+  const LAYOUT = [[0, 50, 24, 70], [1, 22, 60, 26], [3, 66, 60, 52], [4, 31, 91, 50], [2, 76, 91, 26], [5, 27, 119, 44], [6, 73, 119, 44]];
+  const SECRETS = { collect: 'kolekcija kompletna', stamp: 'pečat', hop: 'skok', fall: 'gravitacija', rain: 'kiša' };
+  let z = 40, sheetTilt = -2;
+
+  /* toast + secrets */
+  let toastT = 0;
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 3000); }
+  function discover(id) {
+    if (found.has(id)) return false;
+    found.add(id); saveFound();
+    toast(id === 'collect' ? 'kolekcija kompletna ✦' : 'tajna pronađena: ' + SECRETS[id] + ' (' + found.size + '/5)');
+    return true;
+  }
+
+  /* build the sheet */
+  const stks = LAYOUT.map(([way, x, y, w], i) => {
+    const W = WAYS[way], h = w * aspect(W);
+    const slot = document.createElement('div'); slot.className = 'slot';
+    slot.style.cssText = 'left:' + (x - w / 2) + '%;top:' + ((y - h / 2) / U.h * 100) + '%;width:' + w + '%;aspect-ratio:' + (W.kind === 'circle' ? '1/1' : '276/148');
+    const el = document.createElement('div'); el.className = 'stk'; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Naljepnica ' + (i + 1) + ' od 7. Povuci je ili pritisni Enter.');
+    el.innerHTML = stickerSVG(W); el._slot = slot; el._way = way;
+    slot.appendChild(el); slotsEl.appendChild(slot); return el;
+  });
+  function paintCount() {
+    const n = stks.filter(s => s.classList.contains('placed')).length;
+    countEl.textContent = 'naljepnice ' + n + '/7';
+    countEl.classList.toggle('has', n > 0); countEl.classList.toggle('all', n === 7);
+    if (n === 7 && discover('collect')) { sheet.classList.add('holo'); rainStickers(rain, 30); }
+  }
+
+  /* dragging: peel from the sheet, slap anywhere */
+  let drag = null;
+  function liftToScene(el) {
+    const r = el.getBoundingClientRect(), sr = scene.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    const cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
+    if (el.parentNode !== scene) { el.classList.add('placed'); scene.appendChild(el); }
+    el.style.cssText = 'left:' + (cx - w / 2) + 'px;top:' + (cy - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + (++z) + ';rotate:' + (el._rot != null ? el._rot : sheetTilt) + 'deg';
+  }
+  function backToSlot(el) {
+    el.classList.remove('placed', 'held'); el.style.cssText = ''; el._rot = null; el._slot.appendChild(el);
+  }
+  scene.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.stk'); if (!el || drag) return;
+    e.preventDefault();
+    liftToScene(el); el.classList.add('held');
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const r = el.getBoundingClientRect();
+    drag = { el, id: e.pointerId, gx: e.clientX - r.left, gy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, lx: e.clientX, base: el._rot != null ? el._rot : sheetTilt, rot: el._rot != null ? el._rot : sheetTilt, moved: false };
+    paintCount();
+  });
+  scene.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const sr = scene.getBoundingClientRect(), el = drag.el;
+    if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 5) drag.moved = true;
+    el.style.left = (e.clientX - sr.left - drag.gx) + 'px'; el.style.top = (e.clientY - sr.top - drag.gy) + 'px';
+    const vx = e.clientX - drag.lx; drag.lx = e.clientX;
+    drag.rot += (drag.base + Math.max(-14, Math.min(14, vx * 1.4)) - drag.rot) * .18;
+    el.style.rotate = drag.rot + 'deg';
+  });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const { el } = drag; drag = null; el.classList.remove('held');
+    const r = el.getBoundingClientRect();
+    if (el._slot) {
+      const s = el._slot.getBoundingClientRect();
+      const d = Math.hypot(r.left + r.width / 2 - (s.left + s.width / 2), r.top + r.height / 2 - (s.top + s.height / 2));
+      if (d < s.width * .45) { backToSlot(el); paintCount(); return; }
+    }
+    const rot = (Math.random() - .5) * 40; el._rot = rot; el.style.rotate = rot + 'deg';
+    if (!reduce) el.animate([{ scale: 1.14 }, { scale: .94 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+    paintCount();
+  }
+  scene.addEventListener('pointerup', endDrag); scene.addEventListener('pointercancel', endDrag);
+  /* keyboard peel */
+  scene.addEventListener('keydown', e => {
+    const el = e.target.closest && e.target.closest('.stk'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    if (el.classList.contains('placed') && el._slot) { backToSlot(el); paintCount(); return; }
+    if (el.classList.contains('placed')) return;
+    liftToScene(el);
+    const W = scene.clientWidth, H = scene.clientHeight, w = el.offsetWidth, side = Math.random() < .5;
+    el.style.left = (side ? 8 + Math.random() * 40 : W - w - 8 - Math.random() * 40) + 'px'; el.style.top = (H * (.15 + Math.random() * .6)) + 'px';
+    el._rot = (Math.random() - .5) * 40; el.style.rotate = el._rot + 'deg'; paintCount();
+  });
+
+  /* tilt + holo shimmer */
+  if (fine && !reduce) {
+    addEventListener('pointermove', e => {
+      const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
+      tilt.style.setProperty('--rx', (-ny * 8).toFixed(2) + 'deg'); tilt.style.setProperty('--ry', (nx * 10).toFixed(2) + 'deg');
+      sheet.style.setProperty('--mx', (50 + nx * 100) + '%'); sheet.style.setProperty('--my', (50 + ny * 100) + '%');
+    }, { passive: true });
+  }
+
+  /* hidden: double-click the black to stamp a sticker */
+  scene.addEventListener('dblclick', e => {
+    if (e.target.closest('.sheet,.stk,form,.toast')) return;
+    const way = WAYS[(Math.random() * WAYS.length) | 0], sr = scene.getBoundingClientRect();
+    const w = (74 + Math.random() * 50) * (way.kind === 'circle' ? .62 : 1);
+    const el = document.createElement('div'); el.className = 'stk copy placed'; el.style.setProperty('--ar', way.kind === 'circle' ? '1/1' : '276/148');
+    el.innerHTML = stickerSVG(way); el._rot = (Math.random() - .5) * 50;
+    el.style.cssText += 'left:' + (e.clientX - sr.left - w / 2) + 'px;top:' + (e.clientY - sr.top - w * aspect(way) / 2) + 'px;width:' + w + 'px;z-index:' + (++z) + ';rotate:' + el._rot + 'deg';
+    el.style.setProperty('--ar', way.kind === 'circle' ? '1/1' : '276/148');
+    scene.appendChild(el);
+    if (!reduce) el.animate([{ scale: 1.7, opacity: 0 }, { scale: .92, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 380, easing: 'ease-out' });
+    if (scene.querySelectorAll('.copy').length > 80) scene.querySelector('.copy').remove();
+    discover('stamp');
+  });
+
+  /* hidden: typing "drop" makes every sticker hop, "fall" drops them to the floor, konami = rain */
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kpos = 0, typed = '';
+  function hop() {
+    if (reduce) return;
+    scene.querySelectorAll('.stk').forEach(el => el.animate([{ translate: '0 0' }, { translate: '0 -34px', offset: .4 }, { translate: '0 0' }], { duration: 560, delay: Math.random() * 260, easing: 'ease-out' }));
+    discover('hop');
+  }
+  function fall() {
+    const list = [...scene.querySelectorAll('.stk.placed')]; if (!list.length) { toast('prvo skini koju naljepnicu'); return; }
+    const H = scene.clientHeight;
+    list.forEach(el => {
+      const top = parseFloat(el.style.top) || 0, floor = H - el.offsetHeight - 6 - Math.random() * 22, d = Math.max(0, floor - top);
+      if (reduce) { el.style.top = floor + 'px'; return; }
+      const a = el.animate([
+        { translate: '0 0', easing: 'cubic-bezier(.55,0,1,.5)' },
+        { translate: '0 ' + d + 'px', offset: .6, easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { translate: '0 ' + (d - 26) + 'px', offset: .8, easing: 'cubic-bezier(.6,0,.9,.6)' },
+        { translate: '0 ' + d + 'px' }
+      ], { duration: 900 + Math.random() * 400, delay: Math.random() * 250, fill: 'backwards' });
+      a.onfinish = () => { el.style.top = floor + 'px'; };
+    });
+    discover('fall');
+  }
+  addEventListener('keydown', e => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kpos = (k === KONAMI[kpos]) ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
+    if (kpos === KONAMI.length) { kpos = 0; rainStickers(rain, 44); discover('rain'); }
+    if (e.target.closest && e.target.closest('input')) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + k).slice(-4);
+    if (typed === 'drop') hop();
+    if (typed === 'fall') fall();
+  });
+
+  /* signup */
+  let msgT = 0;
+  function say(text, cls, ms) {
+    clearTimeout(msgT); msg.textContent = text; msg.className = 'tape-msg on ' + (cls || '');
+    if (ms) msgT = setTimeout(() => { msg.classList.remove('on'); email.focus(); }, ms);
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = email.value.trim();
+    if (!validEmail(v)) { say('Upiši ispravnu e-mail adresu.', 'bad', 1900); email.setAttribute('aria-invalid', 'true'); if (!reduce) sheet.animate([{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0 0' }], { duration: 320 }); return; }
+    email.removeAttribute('aria-invalid');
+    say('Printam…', 'busy');
+    const t0 = performance.now(); let ok = true;
+    if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
+    await sleep(Math.max(0, 1400 - (performance.now() - t0)));
+    if (ok) {
+      say('Zapisan ✓  ' + v, '');
+      email.disabled = true; $('#go').disabled = true;
+      sheet.classList.add('holo'); rainStickers(rain, 22);
+      toast('javit ćemo ti se čim prvi drop bude spreman');
+    } else say('Nešto nije u redu. Pokušaj ponovno.', 'bad', 2400);
+  });
+  email.addEventListener('input', () => email.removeAttribute('aria-invalid'));
+})();
+</script>
+</body>
+</html>

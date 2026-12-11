@@ -1,13 +1,21 @@
 # drop – teaser stranica
 
-Jedna statična stranica: crna pozadina, **start** tipka → XP prozor → upis e-maila.
+Jedna statična stranica u obliku zaključanog ekrana mobitela. Posjetitelj
+"očisti" obavijesti (Feed, Stories, Screen Time...) i na kraju ostane jedna:
+**"Prvi drop stiže uskoro."** s poljem za e-mail. Uz to je skriveno 7 tajni
+(baterija, svjetiljka, kamera, sat, Mama, ikona lokota, Konami kod).
+
 Nema build koraka, nema ovisnosti. Cijela stranica je `index.html` + `assets/`.
 
 ```
-index.html          stranica (CSS i JS su unutra)
+index.html          glavna stranica (CSS i JS su unutra)
 assets/fonts/       Libre Franklin + DM Mono (self-hosted, OFL licenca)
 assets/favicon.svg  monogram iz naljepnica
 assets/og.jpg       slika za dijeljenje linka (Instagram bio, WhatsApp...)
+variants/           alternativne verzije, rade samostalno
+  start.html          crna pozadina + XP "start" tipka i prozor
+  secrets.html        isto + 6 skrivenih stvari (screensaver, bsod, Konami...)
+  stickers.html       holografski list naljepnica koje se skidaju
 ```
 
 ## 1. Spoji prikupljanje e-mailova (obavezno prije objave)
@@ -22,17 +30,18 @@ const CONFIG = { endpoint: '' };
 ```
 
 i upiši URL svog servisa. Stranica šalje `POST` s JSON-om
-`{ "email": "...", "source": "drop.hr", "ts": "2026-..." }`.
+`{ "email": "...", "source": "drop.hr", "variant": "...", "secrets": [...], "ts": "2026-..." }`.
+Polje `secrets` su tajne koje je posjetitelj našao prije prijave (zgodno za
+vidjeti tko su najveći fanovi). Skriveno `hp_field` polje služi kao zamka za botove.
 
 Najbrže opcije:
 
 - **Formspree** (free): napravi formu, kopiraj `https://formspree.io/f/xxxxxxx`.
-  Mailovi stižu u inbox i u tablicu, export u CSV.
 - **Buttondown / Mailchimp / Brevo**: koristi njihov API ili form endpoint ako
   želiš odmah slati newsletter s iste liste.
 - **Google Apps Script** koji upisuje red u Google Sheet (besplatno, 15 linija koda).
 
-Ako endpoint ne prihvaća JSON (neki Mailchimp URL-ovi), reci i prilagodit ćemo `send()`.
+Isto vrijedi za svaku datoteku u `variants/` ako ih objaviš.
 
 ## 2. Objava
 
@@ -45,11 +54,8 @@ pravim URL-om (scraperi traže apsolutni link).
 
 ## 3. Što možeš mijenjati
 
-- **Tekstovi**: u `index.html` traži `Prvi drop stiže uskoro.` (naslov prozora)
-  i objekt `copy` u JS-u (naslovi stanja "učitavanje" i "gotovo").
-- **Tipka**: klasa `.start` u `<style>` (veličina, boja, tekst).
-- **Naljepnice koje padaju nakon prijave**: funkcija `dropStickers()` u JS-u; obriši poziv ako ih ne želiš.
-- **Privola**: tekst ispod polja ("Koristimo ga samo za obavijest o dropu.") prilagodi
-  svojoj politici privatnosti (GDPR), po potrebi dodaj link.
+- **Obavijesti**: polje s popisom obavijesti u JS-u (naslov, tekst, aplikacija).
+- **Završna kartica**: tekst "Prvi drop stiže uskoro." i poruke uspjeha/greške.
+- **Privola**: dodaj kratku napomenu o privatnosti i link na politiku (GDPR) ispod polja za e-mail.
 
-Stranica poštuje `prefers-reduced-motion` (bez animacija, stickeri se odmah slože).
+Stranica poštuje `prefers-reduced-motion`.
