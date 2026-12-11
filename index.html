@@ -13,135 +13,321 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-/* LAYOUT CONCEPT
-   A lock screen buried in digital noise. Swipe it all away and the one thing left
-   is drop: a notification you can answer with your email. */
 @font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Franklin";font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-ext-wght-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Franklin";font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/fonts/libre-franklin-latin-wght-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/dm-mono-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"DM Mono";font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/dm-mono-latin-500-normal.woff2) format("woff2")}
-
 :root{
   --blue:#5cbbe7; --green:#0ba14b; --sun:#ffde16; --pink:#f5bbd6;
-  --display:"Franklin","Helvetica Neue",Arial,sans-serif;
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Franklin","Helvetica Neue",Arial,sans-serif;
   --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --glass:rgba(58,58,62,.5);
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#000;color:#fff;font:500 15px/1.35 var(--display);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#000;color:#fff;font:400 15px/1.3 var(--sf);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
 
-.scene{position:relative;width:100%;height:100%;min-height:520px;display:grid;place-items:center;overflow:hidden;background:#000}
-.phone{position:relative;width:min(400px,100%);height:100%;overflow:hidden;isolation:isolate;background:#000}
+.scene{position:fixed;inset:0;display:grid;place-items:center;background:#000;overflow:hidden}
+.stage{position:relative;width:calc(417px*var(--k,1));height:calc(876px*var(--k,1))}
+.device{position:absolute;left:0;top:0;width:417px;height:876px;transform:scale(var(--k,1));transform-origin:0 0;border-radius:68px;
+  background:linear-gradient(135deg,#6b6b70 0%,#2a2a2d 22%,#4c4c51 50%,#222225 78%,#5a5a5f 100%);
+  box-shadow:0 0 0 1px #8a8a90 inset,0 0 0 2px #111 inset,0 30px 90px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.05)}
+.device::before{content:"";position:absolute;inset:7px;border-radius:61px;background:#050505;box-shadow:0 0 0 1px #000}
+.sb{position:absolute;width:5px;border:0;padding:0;border-radius:2px;background:linear-gradient(90deg,#3a3a3e,#6a6a70 60%,#2c2c30)}
+.sb::after{content:"";position:absolute;inset:-6px -10px}
+.sb:active{translate:1px 0}
+.sb.l{left:-3px}.sb.r{right:-3px;background:linear-gradient(270deg,#3a3a3e,#6a6a70 60%,#2c2c30)}.sb.r:active{translate:-1px 0}
+#sw-act{top:126px;height:30px}#sw-vup{top:190px;height:58px}#sw-vdn{top:258px;height:58px}#sw-pwr{top:214px;height:96px}
+
+.phone{position:absolute;inset:12px;border-radius:56px;overflow:hidden;background:#000;isolation:isolate;
+  filter:grayscale(var(--gs,0)) brightness(var(--br,1));transition:filter .5s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .phone.shake{animation:shake .5s ease}
 @keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:filter .5s}
-.screen.lp{filter:grayscale(1) contrast(1.05)}
-.wall{position:absolute;inset:0;z-index:0;background:#000}
 
-/* status bar + clock */
-.status{position:relative;z-index:2;flex:none;display:flex;justify-content:flex-end;align-items:center;
-  padding:max(16px,env(safe-area-inset-top,0px)) 26px 0;font:600 13px/1 var(--display);letter-spacing:.01em}
-.status .r{display:flex;align-items:center;gap:6px}
-.bat{display:flex;align-items:center;gap:5px;padding:6px 4px;border:0;background:none;font:500 11px/1 var(--mono);letter-spacing:.06em;color:#fff}
-.bat svg{width:26px;height:12px;display:block}
-.top{position:relative;z-index:2;flex:none;text-align:center;padding-top:20px}
-.lock{display:inline-grid;place-items:center;width:30px;height:30px;border:0;background:none;padding:0;opacity:.9}
-.lock svg{width:15px;height:18px}
-.date{margin:8px 0 2px;font:500 12px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-.time{margin:0;min-height:96px;display:grid;place-items:center;font:800 88px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;cursor:default;-webkit-user-select:none;user-select:none}
+/* wallpapers */
+.wall{position:absolute;inset:0;z-index:0;background:
+  radial-gradient(90% 38% at 15% 104%,rgba(11,161,75,.5),transparent 70%),
+  radial-gradient(70% 30% at 100% 0%,rgba(92,187,231,.32),transparent 70%),
+  linear-gradient(180deg,#0f2433 0%,#08141d 38%,#03070a 100%)}
+.wall.two{filter:blur(2px) brightness(.8);scale:1.06}
+
+/* ---- status bar ---- */
+.status{position:absolute;z-index:20;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:8px 36px 0 52px;pointer-events:none}
+.status>*{pointer-events:auto}
+.st-time{font:600 16.5px/1 var(--sf);letter-spacing:-.01em;display:flex;align-items:center;gap:6px;pointer-events:none}
+.st-time svg{width:13px;height:13px;fill:#fff;stroke:none}
+.st-r{display:flex;align-items:center;gap:6px}
+.st-cl{display:flex;align-items:center;gap:6px;padding:8px 2px;border:0;background:none}
+.st-cl svg{display:block;fill:#fff}
+.bt{position:relative;display:block;width:27px;height:13px;border:1px solid rgba(255,255,255,.4);border-radius:4.5px;padding:1px}
+.bt::after{content:"";position:absolute;right:-3.5px;top:3.5px;width:2px;height:4px;border-radius:0 2px 2px 0;background:rgba(255,255,255,.4)}
+.bt i{display:block;height:100%;width:6%;min-width:3px;border-radius:2.5px;background:#ff453a}
+.bt b{position:absolute;inset:0;display:grid;place-items:center;font:700 9.5px/1 var(--sf);color:#fff;mix-blend-mode:normal;text-shadow:0 0 2px rgba(0,0,0,.6)}
+.bat-b{border:0;background:none;padding:8px 2px;display:flex}
+.lp .bt i,.phone.lpm .bt i{background:#ffd60a}
+
+/* ---- dynamic island ---- */
+.island{position:absolute;z-index:30;top:11px;left:50%;translate:-50% 0;width:124px;height:36px;border:0;padding:0;border-radius:20px;background:#000;overflow:hidden;
+  transition:width .5s cubic-bezier(.3,1.35,.4,1),height .5s cubic-bezier(.3,1.35,.4,1),border-radius .5s}
+.island::before{content:"";position:absolute;right:22px;top:11px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1d2a44,#06080f 60%);opacity:1;transition:opacity .2s}
+.island.flash{width:200px}
+.island.open{width:362px;height:86px;border-radius:44px}
+.island.flash::before,.island.open::before{opacity:0}
+.il{position:absolute;inset:0;display:flex;align-items:center;opacity:0;transition:opacity .15s}
+.il.f{padding:0 14px;gap:9px;font:600 13px/1 var(--sf);white-space:nowrap}
+.il.f svg{width:16px;height:16px;flex:none}
+.il.o{padding:0 20px;gap:12px}
+.island.flash .il.f{opacity:1;transition:opacity .25s .12s}
+.island.open .il.o{opacity:1;transition:opacity .3s .15s}
+.il.o .lg{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--blue)}
+.il.o .lg svg{width:24px;height:30px;fill:#fff}
+.il.o .tx{flex:1;text-align:left;min-width:0}
+.il.o .tx b{display:block;font:700 16px/1.15 var(--sf)}
+.il.o .tx span{display:block;font:500 13px/1.2 var(--sf);color:rgba(255,255,255,.6);margin-top:2px}
+.wf{display:flex;align-items:center;gap:3px;height:28px}
+.wf i{display:block;width:4px;border-radius:2px;background:var(--green);height:8px;animation:wf 1s ease-in-out infinite}
+.wf i:nth-child(2){animation-delay:-.2s}.wf i:nth-child(3){animation-delay:-.45s}.wf i:nth-child(4){animation-delay:-.7s}.wf i:nth-child(5){animation-delay:-.1s}
+@keyframes wf{0%,100%{height:6px}50%{height:26px}}
+
+/* ---- home screen ---- */
+.home{position:absolute;inset:0;z-index:1;scale:.92;opacity:0;pointer-events:none;transition:scale .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.home.on{scale:1;opacity:1;pointer-events:auto}
+.home.dim{scale:.9;opacity:.5}
+.grid{position:absolute;top:78px;left:0;right:0;padding:0 19px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;justify-items:center}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;border:0;background:none;padding:0;position:relative;transition:scale .25s,opacity .3s}
+.app .ico{position:relative;width:60px;height:60px;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:scale .12s}
+.app:active .ico{scale:.9}
+.app .ico svg{display:block;width:60px;height:60px}
+.app .lb{font:500 11px/1 var(--sf);text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap}
+.app .badge{position:absolute;top:-6px;right:5px;min-width:20px;height:20px;border-radius:10px;padding:0 6px;background:#ff3b30;font:600 13px/20px var(--sf);text-align:center;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.app .minus{display:none;position:absolute;top:-7px;left:1px;width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(160,160,165,.95);z-index:3;align-items:center;justify-content:center}
+.app .minus::before{content:"";width:10px;height:2.5px;border-radius:2px;background:#000}
+.jig .app .minus{display:flex}
+.jig .app{animation:jig .26s ease-in-out infinite alternate}
+.jig .app:nth-child(2n){animation-delay:-.1s;animation-direction:alternate-reverse}
+.jig .app:nth-child(3n){animation-delay:-.17s}
+@keyframes jig{from{rotate:-2.2deg}to{rotate:2.2deg}}
+.app.gone{scale:.2;opacity:0}
+.app.bump .ico{animation:bump .4s}
+@keyframes bump{30%{scale:1.12}60%{scale:.94}}
+.jdone{position:absolute;z-index:6;top:58px;right:22px;border:0;border-radius:15px;padding:7px 14px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:600 14px/1 var(--sf)}
+.search{position:absolute;left:50%;bottom:132px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:15px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:500 13px/1 var(--sf);color:rgba(255,255,255,.85)}
+.search svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.dock{position:absolute;left:11px;right:11px;bottom:20px;height:94px;border-radius:36px;background:rgba(255,255,255,.2);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);display:flex;justify-content:space-around;align-items:center;padding:0 8px}
+.dock .app{width:64px}
+
+/* ---- lock screen ---- */
+.lockscreen{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding-top:54px;padding-bottom:112px;transition:translate .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.lockscreen.up{translate:0 -106%;pointer-events:none}
+.lockscreen .wall{z-index:0}
+.lockscreen>*{position:relative;z-index:2}
+.lockscreen>.wall,.lockscreen>.torch{position:absolute}
+.top{flex:none;text-align:center}
+.lock{display:inline-grid;place-items:center;width:34px;height:30px;border:0;background:none;padding:0;margin-top:4px;position:relative}
+.lock svg{position:absolute;width:18px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s,scale .2s}
+.lock[data-s=lock] .s-lock{opacity:.95}
+.lock[data-s=scan] .s-face{opacity:1;animation:scan .9s ease-in-out}
+.lock[data-s=open] .s-open{opacity:1;scale:1.1}
+@keyframes scan{0%{scale:.6}20%{scale:1.1}100%{scale:1}}
+.date{margin:6px 0 0;font:600 20px/1.2 var(--sf);color:rgba(255,255,255,.82);letter-spacing:-.005em}
+.time{margin:-4px 0 0;min-height:104px;display:grid;place-items:center;font:700 98px/1 var(--sf);letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.93);cursor:default}
 .time button{all:unset;display:block;cursor:pointer}
-.time svg{display:block;width:210px;height:106px;overflow:visible;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.time svg{display:block;width:220px;height:110px;overflow:visible;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
-.screen.cleared .time,.screen.cleared .date{opacity:.5;transition:opacity .8s}
-.screen.cleared #nlabel{visibility:hidden}
+.screen-cleared .time,.screen-cleared .date{opacity:.6;transition:opacity .8s}
+.wid{flex:none;display:flex;justify-content:center;gap:12px;margin-top:2px}
+.w{position:relative;display:grid;place-items:center;width:64px;height:64px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.14);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:scale .12s}
+.w:active{scale:.93}
+.w svg.rg{position:absolute;inset:3px;width:58px;height:58px;rotate:-90deg}
+.w .c1{display:flex;flex-direction:column;align-items:center;gap:1px;font:600 14px/1 var(--sf)}
+.w .c1 svg{width:20px;height:20px;fill:#fff;stroke:none}
+.w b{font:600 15px/1 var(--sf)}
+.w small{font:500 9.5px/1 var(--sf);opacity:.7;letter-spacing:.02em}
 
-/* notifications */
-.nhead{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;margin:14px 18px 10px;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.clear{border:0;border-radius:999px;padding:8px 13px;background:#fff;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#000}
-.clear:hover{background:#ddd}
-.clear[hidden]{display:none}
-.list{position:relative;z-index:2;flex:1;min-height:0;margin:0;padding:0 12px 8px;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.nhead{flex:none;display:flex;justify-content:flex-end;align-items:center;margin:12px 16px 6px;height:32px}
+.cbtn{display:flex;align-items:center;gap:0;height:30px;border:0;border-radius:15px;padding:0 8px;background:rgba(255,255,255,.2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);overflow:hidden}
+.cbtn svg{flex:none;width:14px;height:14px}
+.cbtn span{max-width:0;overflow:hidden;white-space:nowrap;font:600 13px/1 var(--sf);transition:max-width .35s,margin .35s;margin-left:0}
+.cbtn.open span{max-width:100px;margin-left:6px}
+.cbtn.open{padding-right:12px}
+
+.list{flex:1;min-height:0;margin:0;padding:0 8px 4px;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
 .list::-webkit-scrollbar{display:none}
-.list>li{display:grid;grid-template-rows:1fr;margin-bottom:8px;transition:grid-template-rows .3s ease,margin .3s ease}
+.list>li{position:relative;display:grid;grid-template-rows:1fr;margin-bottom:8px;transition:grid-template-rows .3s ease,margin .3s ease}
 .list>li.collapse{grid-template-rows:0fr;margin-bottom:0}
-.n{position:relative;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 40px 12px 12px;border-radius:16px;touch-action:pan-y;-webkit-user-select:none;user-select:none;
-  background:#141414;box-shadow:inset 0 0 0 1px #262626;cursor:grab;transition:translate .32s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.acts{position:absolute;right:0;top:0;bottom:0;display:none;gap:6px;width:152px;z-index:0}
+.reveal .acts{display:flex}
+.acts button{flex:1;border:0;border-radius:20px;font:600 14px/1.1 var(--sf);color:#fff}
+.acts .opt{background:#5b5b60}.acts .clr{background:#ff453a}
+.n{position:relative;z-index:1;min-height:0;overflow:hidden;display:flex;gap:11px;padding:12px 14px;border-radius:22px;touch-action:pan-y;cursor:grab;
+  background:var(--glass);backdrop-filter:blur(34px) saturate(1.8);-webkit-backdrop-filter:blur(34px) saturate(1.8);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);transition:translate .32s cubic-bezier(.2,1.1,.4,1),opacity .3s,scale .15s}
 .n.drag{transition:none;cursor:grabbing}
-.ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:9px}
-.ic svg{width:21px;height:21px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n.press{scale:.98}
+.ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:9.5px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tx{min-width:0;flex:1}
-.tx .app{display:flex;justify-content:space-between;gap:8px;font:400 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
-.tx .t{margin:5px 0 0;font:700 14.5px/1.25 var(--display)}
-.tx .b{margin:2px 0 0;font:500 13.5px/1.3 var(--display);color:rgba(255,255,255,.7);text-wrap:pretty}
-.tx .rep{margin:9px 0 0;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.9);color:#000;font:600 13px/1.3 var(--display);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
-.n .x{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;padding:0;background:rgba(255,255,255,.1);opacity:.8}
-.n .x:hover,.n .x:focus-visible{opacity:1;background:rgba(255,255,255,.3)}
-.n .x svg{width:10px;height:10px}
+.tx .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tx .t{margin:0;font:600 15px/1.25 var(--sf)}
+.tx time{font:400 13px/1 var(--sf);color:rgba(255,255,255,.55);flex:none}
+.tx .b{margin:1px 0 0;font:400 15px/1.28 var(--sf);color:rgba(255,255,255,.92);text-wrap:pretty}
+.tx .rep{margin:9px 0 0;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.92);color:#000;font:500 14px/1.3 var(--sf);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 
-/* the drop notification */
-.final{position:absolute;z-index:3;left:12px;right:12px;top:calc(max(16px,env(safe-area-inset-top,0px)) + 234px)}
-.final[hidden]{display:none}
-.final .n{cursor:default;padding:14px;flex-wrap:wrap;background:#fff;color:#000;box-shadow:none}
-.final .tx .app{color:rgba(0,0,0,.45)}
-.final .tx .b{color:rgba(0,0,0,.72)}
+/* the drop card */
+.final{flex:none;margin:12px 8px 0}
+.final .n{cursor:default;flex-wrap:wrap;padding:14px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 18px 50px rgba(0,0,0,.45)}
 .final.in .n{animation:cardIn .8s cubic-bezier(.2,1.25,.3,1) both}
-@keyframes cardIn{from{translate:0 -60px;scale:.9;opacity:0}to{translate:0 0;scale:1;opacity:1}}
-.final .ic{background:var(--blue);width:42px;height:42px;border-radius:50%}
-.final .ic svg{width:26px;height:33px;fill:#fff;stroke:none}
-.final .t{font-size:19px;letter-spacing:-.01em}
-.final .b{font-size:15px}
-.rf[hidden]{display:none}
+@keyframes cardIn{from{translate:0 -70px;scale:.92;opacity:0}to{translate:0 0;scale:1;opacity:1}}
+.dropic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--blue)}
+.dropic svg{width:22px;height:28px;fill:#fff;stroke:none}
+.final .t{font-size:18px}
+.final .b{font-size:15.5px}
 .rf{flex:0 0 100%;display:flex;gap:8px;margin-top:12px;align-items:center}
-.rf .in{flex:1;min-width:0;display:flex;align-items:center;height:42px;padding:0 15px;border-radius:21px;background:#efefef;box-shadow:inset 0 0 0 1px #d8d8d8}
-.rf .in:focus-within{box-shadow:inset 0 0 0 2px #000}
-.rf input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#000;font:500 16px/1 var(--display);caret-color:#000}
-.rf input::placeholder{color:rgba(0,0,0,.4)}
+.rf .in{flex:1;min-width:0;display:flex;align-items:center;height:42px;padding:0 16px;border-radius:21px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+.rf .in:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.rf input.em{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#fff;font:400 16px/1 var(--sf);caret-color:var(--blue)}
+.rf input.em::placeholder{color:rgba(255,255,255,.5)}
 .rf input:focus{outline:0}
-.rf button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;
-  background:var(--green);transition:scale .1s}
-.rf button:active{scale:.92}
-.rf button svg{width:20px;height:20px}
-.rf button:focus-visible{outline:2px solid #000;outline-offset:2px}
-.ferr{flex:0 0 100%;margin:8px 0 0;font:600 12.5px/1.3 var(--display);color:#c4361c}
-.ferr[hidden]{display:none}
+.rf .go{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--blue);transition:scale .1s,opacity .2s}
+.rf .go:active{scale:.9}
+.rf .go:disabled{opacity:.5}
+.rf .go svg{width:18px;height:18px}
+.rf .in{padding-right:4px}
+.ferr{flex:0 0 100%;margin:8px 0 0;font:500 13px/1.3 var(--sf);color:#ff9f93}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.fdone{flex:0 0 100%;display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 14px;border-radius:16px;background:#efefef;font:700 14px/1.3 var(--display)}
-.fdone[hidden]{display:none}
+.fdone{flex:0 0 100%;display:flex;gap:10px;align-items:center;margin-top:12px;padding:11px 14px;border-radius:16px;background:rgba(11,161,75,.4);font:600 14.5px/1.3 var(--sf)}
 .fdone svg{flex:none;width:22px;height:22px}
 
-/* bottom quick actions */
-.bottom{position:relative;z-index:7;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 38px max(34px,env(safe-area-inset-bottom,0px))}
-.qa{display:grid;place-items:center;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:#141414;box-shadow:inset 0 0 0 1px #262626;transition:background .2s,scale .1s}
-.qa:active{scale:.92}
+/* lock bottom */
+.bottom{position:absolute!important;left:0;right:0;bottom:0;z-index:7!important;display:flex;justify-content:space-between;padding:0 46px 54px;pointer-events:none}
+.qa{pointer-events:auto;display:grid;place-items:center;width:50px;height:50px;border:0;border-radius:50%;padding:0;background:rgba(60,60,64,.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:background .2s,scale .1s}
+.qa:active{scale:.9}
 .qa svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .qa[aria-pressed=true]{background:#fff}
 .qa[aria-pressed=true] svg{stroke:#000}
+.hind{position:absolute;z-index:22;bottom:8px;left:50%;translate:-50% 0;width:140px;height:5px;border-radius:3px;background:#fff;pointer-events:none}
+.hzone{position:absolute;z-index:23;left:0;right:0;bottom:0;height:34px;border:0;background:none;padding:0;touch-action:none}
 .phone button:focus-visible,.phone .n:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.final button:focus-visible{outline-color:#000}
 
-/* torch: hidden words only visible in the beam */
-.torch{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;--tx:50%;--ty:42%;touch-action:none}
+/* torch */
+.torch{inset:0;z-index:6!important;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;--tx:50%;--ty:42%;touch-action:none}
 .torch.on{opacity:1;pointer-events:auto}
 .torch::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 150px at var(--tx) var(--ty),rgba(255,255,255,.16),transparent 100%)}
 .words{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle 135px at var(--tx) var(--ty),#000 42%,transparent 100%);mask-image:radial-gradient(circle 135px at var(--tx) var(--ty),#000 42%,transparent 100%)}
-.words span{position:absolute;font:italic 900 40px/1 var(--display);letter-spacing:-.03em;white-space:nowrap}
-.words .m{font:500 13px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.words span{position:absolute;font:italic 900 40px/1 var(--sf);letter-spacing:-.03em;white-space:nowrap}
+.words .m{font:500 13px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;font-style:normal}
 
-.banner{position:absolute;z-index:9;left:14px;right:14px;top:max(10px,env(safe-area-inset-top,0px));padding:12px 16px;border-radius:14px;background:#fff;color:#000;
-  font:600 14px/1.3 var(--display);translate:0 -200%;visibility:hidden;transition:translate .5s cubic-bezier(.2,1.3,.4,1),visibility 0s .5s;pointer-events:none;text-align:center}
-.banner.show{translate:0 0;visibility:visible;transition-delay:0s}
-.rain{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+/* control centre */
+.cc{position:absolute;inset:0;z-index:12;padding:66px 22px 0;background:rgba(18,18,22,.5);backdrop-filter:blur(44px) saturate(1.5);-webkit-backdrop-filter:blur(44px) saturate(1.5);translate:0 -104%;transition:translate .5s cubic-bezier(.2,.85,.25,1);visibility:hidden}
+.cc.open{translate:0 0;visibility:visible}
+.ccg{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:78px;gap:13px}
+.cc .card{border-radius:26px;background:rgba(120,120,128,.34);position:relative;overflow:hidden}
+.conn{grid-column:span 2;grid-row:span 2;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:12px}
+.rb{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:0;padding:0;background:rgba(40,40,44,.75);transition:background .2s}
+.rb svg,.tile svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rb.on{background:var(--blue)}.rb.on.air{background:#ff9f0a}.rb.on.cel{background:#30d158}
+.media{grid-column:span 2;grid-row:span 2;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.media .tt{font:600 14px/1.2 var(--sf)}.media .ss{font:500 12.5px/1.2 var(--sf);color:rgba(255,255,255,.6)}
+.media .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+.media .bar i{display:block;width:3%;height:100%;background:#fff}
+.media .pl{align-self:center;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;padding:0}
+.media .pl svg{width:30px;height:30px;fill:#fff}
+.tile{display:grid;place-items:center;border:0;padding:0;border-radius:26px;background:rgba(120,120,128,.34);transition:background .2s}
+.tile.on{background:#fff}.tile.on svg{stroke:#000}.tile.on.y{background:#ffd60a}.tile.on.p{background:#5e5ce6}.tile.on.p svg{stroke:#fff}
+.tile.wide{grid-column:span 2;display:flex;align-items:center;gap:10px;padding:0 18px;font:600 15px/1 var(--sf)}
+.vs{position:relative;grid-row:span 2;border-radius:26px;background:rgba(120,120,128,.34);overflow:hidden;touch-action:none;cursor:ns-resize}
+.vs i{position:absolute;left:0;right:0;bottom:0;background:#fff;height:80%}
+.vs svg{position:absolute;left:50%;bottom:18px;translate:-50% 0;width:22px;height:22px;fill:none;stroke:#000;stroke-width:2;mix-blend-mode:normal;z-index:1}
 
-@media (max-width:520px){.scene{place-items:stretch}}
-@media (max-height:700px){.time{font-size:68px;min-height:74px}.final{top:calc(max(16px,env(safe-area-inset-top,0px)) + 196px)}}
-@media (prefers-reduced-motion:reduce){.n,.list>li,.banner,.final.in .n,.phone.shake,.time svg,.rep{animation:none!important;transition:none!important}}
+/* camera */
+.camui{position:absolute;inset:0;z-index:14;background:#000;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s;visibility:hidden}
+.camui.on{opacity:1;pointer-events:auto;visibility:visible}
+.vf{flex:1;margin-top:60px;position:relative;overflow:hidden;background:radial-gradient(70% 50% at 50% 55%,#10181e,#020304)}
+.vf p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:italic 800 34px/1 var(--sf);letter-spacing:-.03em;color:rgba(255,255,255,.14)}
+.vf .grid3{position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.25) 33%,rgba(255,255,255,.25) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.25) 66%,rgba(255,255,255,.25) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(0deg,transparent 33%,rgba(255,255,255,.25) 33%,rgba(255,255,255,.25) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.25) 66%,rgba(255,255,255,.25) calc(66% + 1px),transparent calc(66% + 1px))}
+.cmodes{display:flex;justify-content:center;gap:20px;padding:14px 0 4px;font:600 12px/1 var(--sf);letter-spacing:.06em;color:rgba(255,255,255,.7)}
+.cmodes b{color:#ffd60a}
+.cbar{display:flex;justify-content:space-between;align-items:center;padding:12px 40px 46px}
+.shut{width:70px;height:70px;border-radius:50%;border:4px solid #fff;padding:4px;background:none;display:block}
+.shut i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:scale .1s}
+.shut:active i{scale:.88}
+.cx{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);display:grid;place-items:center;padding:0}
+.cx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.flashw{position:absolute;inset:0;z-index:15;background:#fff;opacity:0;pointer-events:none}
+.flashw.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+
+/* app view (drop) */
+.appv{position:absolute;inset:0;z-index:3;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px 90px;text-align:center;
+  opacity:0;scale:.5;pointer-events:none;transition:opacity .35s,scale .45s cubic-bezier(.2,.85,.25,1);border-radius:50px}
+.appv.on{opacity:1;scale:1;pointer-events:auto;border-radius:0}
+.appv .big{width:190px;margin-bottom:22px}
+.appv .big svg{display:block;width:100%;height:auto}
+.appv h2{margin:0;font:800 30px/1.05 var(--sf);letter-spacing:-.03em}
+.appv p.sub{margin:10px 0 22px;color:rgba(255,255,255,.7);font:400 16px/1.35 var(--sf);max-width:290px}
+.appv .rf{width:100%;margin-top:0;flex-wrap:wrap}
+.appv .rf .in{background:#1c1c1e}
+.appv .ferr,.appv .fdone{margin-top:12px;text-align:left}
+
+/* call */
+.call{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;padding:120px 0 90px;justify-content:space-between;
+  background:linear-gradient(180deg,#31446a,#1b2740 55%,#0e1424);opacity:0;visibility:hidden;transition:opacity .3s}
+.call.on{opacity:1;visibility:visible}
+.call .av{width:92px;height:92px;border-radius:50%;background:linear-gradient(#a8a8ad,#6d6d72);display:grid;place-items:center;font:600 40px/1 var(--sf)}
+.call h3{margin:14px 0 4px;font:500 34px/1.1 var(--sf)}
+.call .cs{margin:0;color:rgba(255,255,255,.65);font:400 17px/1.2 var(--sf)}
+.call .say2{margin:26px 36px 0;font:500 19px/1.3 var(--sf);min-height:50px;text-align:center}
+.call .btns{display:flex;gap:96px}
+.call .btns button{width:74px;height:74px;border-radius:50%;border:0;display:grid;place-items:center;padding:0}
+.call .btns svg{width:34px;height:34px;fill:#fff}
+.call .dec{background:#ff3b30}.call .acc{background:#30d158}
+
+/* alert */
+.alerts{position:absolute;inset:0;z-index:18;background:rgba(0,0,0,.35);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .2s}
+.alerts.on{opacity:1;visibility:visible}
+.alert{width:270px;border-radius:14px;background:rgba(44,44,48,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);text-align:center;overflow:hidden;scale:1.1;transition:scale .2s}
+.alerts.on .alert{scale:1}
+.alert h4{margin:0;padding:18px 16px 4px;font:600 17px/1.25 var(--sf)}
+.alert p{margin:0;padding:0 16px 16px;font:400 13px/1.3 var(--sf)}
+.alert .ab{display:flex;flex-direction:column;border-top:.5px solid rgba(255,255,255,.2)}
+.alert .ab button{border:0;background:none;height:44px;font:400 17px/1 var(--sf);color:#0a84ff;border-top:.5px solid rgba(255,255,255,.2)}
+.alert .ab button:first-child{border-top:0}
+.alert .ab button.red{color:#ff453a}
+
+/* overlays */
+.banner{position:absolute;z-index:26;left:14px;right:14px;top:62px;padding:13px 16px;border-radius:24px;background:rgba(44,44,48,.85);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);
+  font:500 14.5px/1.3 var(--sf);text-align:center;translate:0 -30px;opacity:0;scale:.9;transition:translate .45s cubic-bezier(.2,1.3,.4,1),opacity .25s,scale .45s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.banner.show{translate:0 0;opacity:1;scale:1}
+.rain{position:absolute;inset:0;z-index:24;pointer-events:none;overflow:hidden}
+.hud{position:absolute;z-index:25;left:16px;top:50%;translate:0 -50%;width:20px;height:140px;border-radius:10px;background:rgba(80,80,86,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+.hud.show{opacity:1}
+.hud i{position:absolute;left:0;right:0;bottom:0;background:#fff;height:50%;transition:height .15s}
+.sleep{position:absolute;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;display:flex;flex-direction:column;align-items:center;padding-top:150px}
+.sleep.on{opacity:1;pointer-events:auto}
+.sleep .a1{font:600 20px/1 var(--sf);color:rgba(255,255,255,.2)}
+.sleep .a2{font:700 98px/1 var(--sf);letter-spacing:-.025em;color:rgba(255,255,255,.14);margin-top:6px}
+
+@media (max-width:520px){
+  .stage{width:100%;height:100%}
+  .device{width:100%;height:100%;transform:none;padding:0;border-radius:0;background:none;box-shadow:none}
+  .device::before{display:none}
+  .sb{display:none}
+  .phone{inset:0;border-radius:0}
+  .island{display:none}
+  .status{padding:calc(8px + env(safe-area-inset-top,0px)) 22px 0 26px;height:calc(46px + env(safe-area-inset-top,0px))}
+  .lockscreen{padding-top:calc(46px + env(safe-area-inset-top,0px))}
+  .banner{top:calc(54px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:520px) and (max-height:700px){.time{font-size:78px;min-height:82px}.wid{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -172,65 +358,160 @@ button{cursor:pointer}
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></symbol>
 </defs></svg>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="x-sig" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></symbol>
+  <symbol id="x-wifi" viewBox="0 0 17 12"><path d="M8.5 11.2 6.3 8.7a3.2 3.2 0 0 1 4.4 0z"/><path d="M3.9 6.4a6.6 6.6 0 0 1 9.2 0l-1.3 1.4a4.7 4.7 0 0 0-6.6 0zM1.4 3.8a10.2 10.2 0 0 1 14.2 0L14.3 5.2a8.3 8.3 0 0 0-11.6 0z"/></symbol>
+  <symbol id="x-plane" viewBox="0 0 24 24"><path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1l-2 1.5v1.4l3.5-1 3.5 1v-1.4l-2-1.5v-4.1z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="x-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke="none"/></symbol>
+  <symbol id="x-bell-off" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5zM10 20a2 2 0 0 0 4 0M4 4l16 16"/></symbol>
+  <symbol id="x-plane2" viewBox="0 0 24 24"><path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1l-2 1.5v1.4l3.5-1 3.5 1v-1.4l-2-1.5v-4.1z"/></symbol>
+  <symbol id="x-cell" viewBox="0 0 24 24"><path d="M5 20v-3M10 20v-7M15 20v-11M20 20V5"/></symbol>
+  <symbol id="x-wifi2" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.5" r=".8"/></symbol>
+  <symbol id="x-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="x-batt" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="3"/><path d="M21.5 10.5v3"/><path d="M8 12h4"/></symbol>
+  <symbol id="x-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="x-sunf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="x-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="x-bright" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="x-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="x-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></symbol>
+  <symbol id="x-x" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="x-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="x-chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="x-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" stroke="none"/></symbol>
+  <symbol id="x-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+</defs></svg>
+
 <main class="scene" id="scene">
   <h1 class="sr-only">drop</h1>
-  <div class="phone" id="phone">
-    <div class="screen" id="screen">
-      <div class="wall"></div>
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <button class="sb l" id="sw-act" type="button" aria-label="Tihi način rada"></button>
+      <button class="sb l" id="sw-vup" type="button" aria-label="Glasnije"></button>
+      <button class="sb l" id="sw-vdn" type="button" aria-label="Tiše"></button>
+      <button class="sb r" id="sw-pwr" type="button" aria-label="Tipka za uključivanje"></button>
 
-      <div class="status">
-        <span class="r">
-          <button class="bat" id="bat" type="button" aria-pressed="false" aria-label="Baterija 1 posto. Pritisni za štednju baterije."><span>1%</span>
-            <svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="#fff" stroke-opacity=".5"/><rect id="batfill" x="2" y="2" width="2.6" height="8" rx="1.2" fill="#ff453a"/><rect x="24" y="4" width="1.8" height="4" rx=".9" fill="#fff" fill-opacity=".5"/></svg></button>
-        </span>
-      </div>
+      <div class="phone" id="phone">
+        <div class="home" id="home">
+          <div class="wall two"></div>
+          <button class="jdone" id="jdone" type="button" hidden>Gotovo</button>
+          <div class="grid" id="grid"></div>
+          <div class="search" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#x-search"/></svg>Traži</div>
+          <div class="dock" id="dock"></div>
+        </div>
 
-      <div class="top">
-        <button class="lock" id="lock" type="button" aria-label="Vrati obavijesti"><svg viewBox="0 0 15 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="8" width="12" height="8.5" rx="2" fill="#fff"/><path d="M4 8V5.5a3.5 3.5 0 0 1 7 0V8"/></svg></button>
-        <p class="date" id="date"></p>
-        <p class="time" id="time" aria-live="off"></p>
-      </div>
-
-      <div class="nhead"><span id="nlabel">Obavijesti</span><button class="clear" id="clear" type="button">Očisti sve</button></div>
-      <ul class="list" id="list" aria-label="Obavijesti"></ul>
-
-      <div class="bottom">
-        <button class="qa" id="torch-btn" type="button" aria-pressed="false" aria-label="Svjetiljka"><svg aria-hidden="true"><use href="#i-torch"/></svg></button>
-        <button class="qa" id="cam" type="button" aria-label="Kamera"><svg aria-hidden="true"><use href="#i-cam"/></svg></button>
-      </div>
-      
-      <section class="final" id="final" hidden aria-label="drop">
-        <div class="n">
-          <div class="ic" aria-hidden="true"><svg viewBox="0 0 195 247"><use href="#logo-mono"/></svg></div>
-          <div class="tx">
-            <div class="app"><span>drop</span><time>sad</time></div>
-            <p class="t" id="f-title">Prvi drop stiže uskoro.</p>
-            <p class="b" id="f-body">Fizički newsletter, na papiru. Upiši e-mail i javit ćemo kad se otvori prodaja.</p>
+        <section class="lockscreen" id="lockscreen">
+          <div class="wall"></div>
+          <div class="top">
+            <button class="lock" id="lock" type="button" data-s="lock" aria-label="Vrati obavijesti">
+              <svg class="s-lock" viewBox="0 0 18 22"><rect x="2.5" y="9.5" width="13" height="10" rx="2.5" fill="#fff"/><path d="M5.5 9.5V6.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+              <svg class="s-open" viewBox="0 0 18 22"><rect x="2.5" y="9.5" width="13" height="10" rx="2.5" fill="#fff"/><path d="M5.5 9.5V6.5a3.5 3.5 0 0 1 6.8-1.2"/></svg>
+              <svg class="s-face" viewBox="0 0 22 22"><path d="M3 7V5a2 2 0 0 1 2-2h2M15 3h2a2 2 0 0 1 2 2v2M19 15v2a2 2 0 0 1-2 2h-2M7 19H5a2 2 0 0 1-2-2v-2M8 8v2M14 8v2M11 8.5v3.5h-1M8 15a4 4 0 0 0 6 0"/></svg>
+            </button>
+            <p class="date" id="date"></p>
+            <p class="time" id="time" aria-live="off"></p>
           </div>
-          <form class="rf" id="form" novalidate autocomplete="on">
-            <label class="in"><span class="sr-only">E-mail adresa</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ime@mail.com" required></label>
-            <button id="go" type="submit" aria-label="Pošalji"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
-            <input class="hp" id="hp-field" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-          </form>
-          <p class="ferr" id="ferr" role="alert" hidden></p>
-          <div class="fdone" id="fdone" hidden role="status"><svg viewBox="0 0 24 24" fill="none" stroke="#0ba14b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity=".45"/><path d="M7 12.5l3.2 3.2L17 9"/></svg><span id="fdone-t"></span></div>
-        </div>
-      </section>
+          <div class="wid">
+            <button class="w" id="w-wx" type="button" aria-label="Vrijeme"><span class="c1"><svg viewBox="0 0 24 24"><use href="#x-sunf"/></svg><span id="wx">14°</span></span></button>
+            <button class="w" id="w-st" type="button" aria-label="Streak"><svg class="rg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="stc" cx="29" cy="29" r="25" fill="none" stroke="#ff375f" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="30"/></svg><b id="stn">312</b></button>
+            <button class="w" id="w-bt" type="button" aria-label="Baterija"><svg class="rg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle id="wbr" cx="29" cy="29" r="25" fill="none" stroke="#ff453a" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="153"/></svg><b>1%</b></button>
+          </div>
 
-      <div class="torch" id="torch" aria-hidden="true">
-        <div class="words">
-          <span style="left:8%;top:14%;color:#f5bbd6;rotate:-8deg;font-size:54px">na papiru</span>
-          <span class="m" style="right:8%;top:25%;color:#ffde16">Nº 001</span>
-          <span style="left:12%;top:40%;color:#5cbbe7;rotate:5deg;font-size:62px">limited</span>
-          <span style="right:6%;top:52%;color:#fff;rotate:-4deg">još malo</span>
-          <span class="m" style="left:10%;top:62%;color:#0ba14b">fizički newsletter</span>
-          <span style="left:18%;top:70%;color:#ffde16;rotate:-6deg;font-size:48px">drži me</span>
-          <span class="m" style="left:8%;top:88%;color:#fff">drop.hr</span>
+          <div class="nhead" id="nhead"><button class="cbtn" id="clear" type="button" aria-label="Očisti sve obavijesti"><svg viewBox="0 0 14 14"><use href="#x-x"/></svg><span>Očisti sve</span></button></div>
+          <section class="final" id="final" hidden aria-label="drop">
+            <div class="n">
+              <div class="dropic" aria-hidden="true"><svg viewBox="0 0 195 247"><use href="#logo-mono"/></svg></div>
+              <div class="tx">
+                <div class="hd"><p class="t" id="f-title">Prvi drop stiže uskoro.</p><time>sad</time></div>
+                <p class="b" id="f-body">Fizički newsletter, na papiru. Upiši e-mail i javit ćemo kad se otvori prodaja.</p>
+              </div>
+              <div id="final-form" style="flex:0 0 100%"></div>
+            </div>
+          </section>
+          <ul class="list" id="list" aria-label="Obavijesti"></ul>
+
+          <div class="bottom">
+            <button class="qa" id="torch-btn" type="button" aria-pressed="false" aria-label="Svjetiljka"><svg aria-hidden="true"><use href="#i-torch"/></svg></button>
+            <button class="qa" id="cam" type="button" aria-label="Kamera"><svg aria-hidden="true"><use href="#i-cam"/></svg></button>
+          </div>
+
+          <div class="torch" id="torch" aria-hidden="true">
+            <div class="words">
+              <span style="left:8%;top:14%;color:#f5bbd6;rotate:-8deg;font-size:54px">na papiru</span>
+              <span class="m" style="right:8%;top:25%;color:#ffde16">Nº 001</span>
+              <span style="left:12%;top:40%;color:#5cbbe7;rotate:5deg;font-size:62px">limited</span>
+              <span style="right:6%;top:52%;color:#fff;rotate:-4deg">još malo</span>
+              <span class="m" style="left:10%;top:62%;color:#0ba14b">fizički newsletter</span>
+              <span style="left:18%;top:70%;color:#ffde16;rotate:-6deg;font-size:48px">drži me</span>
+              <span class="m" style="left:8%;top:88%;color:#fff">drop.hr</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="appv" id="appv" aria-label="drop aplikacija">
+          <div class="big"><svg viewBox="-2.52 -1.5 209.94 105.89"><use href="#logo-word"/></svg></div>
+          <h2 id="a-title">Prvi drop stiže uskoro.</h2>
+          <p class="sub" id="a-body">Fizički newsletter, na papiru. Upiši e-mail i javit ćemo kad se otvori prodaja.</p>
+          <div id="app-form" style="width:100%"></div>
+        </section>
+
+        <section class="camui" id="camui" aria-label="Kamera">
+          <div class="vf"><p>drop</p><div class="grid3"></div></div>
+          <div class="cmodes"><span>VIDEO</span><b>FOTO</b><span>PORTRET</span></div>
+          <div class="cbar"><button class="cx" id="cam-x" type="button" aria-label="Zatvori kameru"><svg viewBox="0 0 14 14"><use href="#x-x"/></svg></button><button class="shut" id="shut" type="button" aria-label="Okidač"><i></i></button><span style="width:44px"></span></div>
+          <div class="flashw" id="flashw"></div>
+        </section>
+
+        <section class="cc" id="cc" aria-label="Kontrolni centar">
+          <div class="ccg">
+            <div class="card conn">
+              <button class="rb air" id="c-air" type="button" aria-label="Način rada u zrakoplovu" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#x-plane2"/></svg></button>
+              <button class="rb cel on" id="c-cel" type="button" aria-label="Mobilni podaci" aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#x-cell"/></svg></button>
+              <button class="rb on" id="c-wifi" type="button" aria-label="Wi-Fi" aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#x-wifi2"/></svg></button>
+              <button class="rb" id="c-bt" type="button" aria-label="Bluetooth" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#x-bt"/></svg></button>
+            </div>
+            <div class="card media">
+              <div><div class="tt">drop — Nº 001</div><div class="ss">uskoro</div></div>
+              <button class="pl" id="c-play" type="button" aria-label="Pusti"><svg viewBox="0 0 24 24"><use href="#x-play"/></svg></button>
+              <div class="bar"><i></i></div>
+            </div>
+            <button class="tile" id="c-lp" type="button" aria-label="Štednja baterije" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#x-batt"/></svg></button>
+            <button class="tile" id="c-silent" type="button" aria-label="Tihi način rada" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#x-bell-off"/></svg></button>
+            <div class="vs" id="c-br" role="slider" aria-label="Svjetlina" tabindex="0"><i></i><svg viewBox="0 0 24 24"><use href="#x-bright"/></svg></div>
+            <div class="vs" id="c-vol" role="slider" aria-label="Glasnoća" tabindex="0"><i></i><svg viewBox="0 0 24 24"><use href="#x-vol"/></svg></div>
+            <button class="tile wide" id="c-focus" type="button" aria-label="Ne ometaj" aria-pressed="false"><svg viewBox="0 0 24 24" style="fill:#fff;stroke:none"><use href="#x-moon"/></svg>Ne ometaj</button>
+            <button class="tile" id="c-torch" type="button" aria-label="Svjetiljka" aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#i-torch"/></svg></button>
+            <button class="tile" id="c-cam" type="button" aria-label="Kamera"><svg viewBox="0 0 24 24"><use href="#i-cam"/></svg></button>
+          </div>
+        </section>
+
+        <section class="call" id="call" aria-label="Poziv">
+          <div style="display:flex;flex-direction:column;align-items:center"><div class="av">M</div><h3>Mama</h3><p class="cs" id="call-s">mobitel…</p><p class="say2" id="call-t"></p></div>
+          <div class="btns"><button class="dec" id="c-dec" type="button" aria-label="Odbij"><svg viewBox="0 0 24 24" style="rotate:135deg"><use href="#x-phone"/></svg></button><button class="acc" id="c-acc" type="button" aria-label="Prihvati"><svg viewBox="0 0 24 24"><use href="#x-phone"/></svg></button></div>
+        </section>
+
+        <div class="alerts" id="alerts"><div class="alert" role="alertdialog"><h4 id="al-t"></h4><p id="al-m"></p><div class="ab" id="al-b"></div></div></div>
+
+        <div class="status" id="status">
+          <span class="st-time"><span id="st-time">15:00</span><svg id="st-moon" viewBox="0 0 24 24" hidden><use href="#x-moon"/></svg><svg id="st-bell" viewBox="0 0 24 24" hidden style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round"><use href="#x-bell-off"/></svg></span>
+          <span class="st-r">
+            <button class="st-cl" id="st-cl" type="button" aria-label="Kontrolni centar"><svg id="st-plane" width="16" height="16" viewBox="0 0 24 24" hidden><use href="#x-plane"/></svg><svg id="st-sig" width="18" height="12" viewBox="0 0 18 12"><use href="#x-sig"/></svg><svg id="st-wifi" width="17" height="12" viewBox="0 0 17 12"><use href="#x-wifi"/></svg></button>
+            <button class="bat-b" id="bat" type="button" aria-pressed="false" aria-label="Baterija 1 posto. Pritisni za štednju baterije."><span class="bt"><i id="batfill"></i><b>1</b></span></button>
+          </span>
         </div>
+
+        <div class="island-wrap"><button class="island" id="island" type="button" aria-label="Dynamic Island" aria-expanded="false">
+          <span class="il f" id="il-f"></span>
+          <span class="il o" id="il-o"><span class="lg"><svg viewBox="0 0 195 247"><use href="#logo-mono"/></svg></span><span class="tx"><b>drop</b><span>Nº 001 · stiže uskoro</span></span><span class="wf"><i></i><i></i><i></i><i></i><i></i></span></span>
+        </button></div>
+
+        <div class="hud" id="hud"><i></i></div>
+        <div class="rain" id="rain" aria-hidden="true"></div>
+        <div class="banner" id="banner" role="status" aria-live="polite"></div>
+        <div class="hind" aria-hidden="true"></div>
+        <button class="hzone" id="hzone" type="button" aria-label="Otključaj ili se vrati na početni zaslon"></button>
+        <div class="sleep" id="sleep" aria-hidden="true"><div class="a1" id="sl-d"></div><div class="a2" id="sl-t"></div></div>
       </div>
-
-      <div class="rain" id="rain" aria-hidden="true"></div>
-      <div class="banner" id="banner" role="status" aria-live="polite"></div>
     </div>
   </div>
 </main>
@@ -310,177 +591,462 @@ button{cursor:pointer}
 
 
   const $ = (s, r = document) => r.querySelector(s);
-  const screen = $('#screen'), phone = $('#phone'), list = $('#list'), finalEl = $('#final'), clearBtn = $('#clear'), banner = $('#banner'), rain = $('#rain');
-  const NOTIFS = [
-    { app: 'Feed', c: '#5cbbe7', i: 'heart', t: '47 novih lajkova', b: 'marko.k, ana i još 45 drugih', when: 'sad' },
-    { app: 'Stories', c: '#ffde16', i: 'ring', t: 'marko.k je objavio story', b: 'Pogledaj prije nego nestane.', when: '2 min' },
-    { app: 'Screen Time', c: '#f5bbd6', i: 'hour', t: 'Tjedni izvještaj', b: 'Prosječno 7 h 42 min dnevno. 31% više nego prošli tjedan.', when: '5 min' },
-    { app: 'Streak', c: '#ffffff', i: 'flame', t: '312 dana zaredom', b: 'Još sat vremena da ga zadržiš.', when: '12 min' },
-    { app: 'Clips', c: '#5cbbe7', i: 'play', t: 'Za tebe', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
-    { app: 'Mail', c: '#ffde16', i: 'mail', t: '1.843 nepročitane', b: 'Rasprodaja završava večeras u ponoć.', when: '1 h' },
-    { app: 'Chat', c: '#f5bbd6', i: 'chat', t: 'Mama', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
-    { app: 'Podsjetnik', c: '#ffffff', i: 'bell', t: 'Izaći van', b: 'Ponavlja se svaki dan.', when: '3 h' }
-  ];
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const phone = $('#phone'), device = $('#device'), lockscreen = $('#lockscreen'), home = $('#home'), list = $('#list'), finalEl = $('#final'),
+        clearBtn = $('#clear'), nhead = $('#nhead'), banner = $('#banner'), rain = $('#rain'), island = $('#island'), hzone = $('#hzone');
+  const haptic = ms => { try { navigator.vibrate && navigator.vibrate(ms || 8); } catch (_) {} };
+  const S = () => phone.getBoundingClientRect().width / phone.offsetWidth || 1;
 
-  /* banner + secrets */
+  /* ---- fit the device to the window ---- */
+  const small = matchMedia('(max-width:520px)');
+  function fit() {
+    if (small.matches) { document.documentElement.style.removeProperty('--k'); return; }
+    const k = Math.min(1.12, (innerHeight - 28) / 876, (innerWidth - 28) / 417);
+    document.documentElement.style.setProperty('--k', Math.max(.4, k).toFixed(4));
+  }
+  fit(); addEventListener('resize', fit);
+
+  /* ---- state ---- */
+  const st = { view: 'lock', air: false, wifi: true, cel: true, bt: false, lp: false, silent: false, focus: false, asleep: false, vol: .5, br: 1, done: null, busy: false };
+
+  /* ---- banner ---- */
   let banT = 0;
   function say(text) { banner.textContent = text; banner.classList.add('show'); clearTimeout(banT); banT = setTimeout(() => banner.classList.remove('show'), 3000); }
-  function discover(id) {
-    if (found.has(id)) return false;
-    found.add(id); saveFound(); return true;
-  }
+  function shake() { if (reduce) return; phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); }
+  function discover(id) { if (found.has(id)) return false; found.add(id); saveFound(); return true; }
 
-  /* clock + date */
+  /* ---- dynamic island ---- */
+  let islT = 0;
+  function islandFlash(icon, text, ms) {
+    if (island.classList.contains('open')) return;
+    $('#il-f').innerHTML = (icon || '') + '<span>' + text + '</span>';
+    island.classList.add('flash'); clearTimeout(islT); islT = setTimeout(() => island.classList.remove('flash'), ms || 1900);
+  }
+  const ISV = (id, col) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + (col || '#fff') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#' + id + '"/></svg>';
+  island.addEventListener('click', () => {
+    const open = !island.classList.contains('open');
+    island.classList.remove('flash'); island.classList.toggle('open', open); island.setAttribute('aria-expanded', open);
+    clearTimeout(islO); if (open) { discover('island'); islO = setTimeout(() => { island.classList.remove('open'); island.setAttribute('aria-expanded', false); }, 8000); }
+  });
+  let islO = 0;
+  phone.addEventListener('pointerdown', e => { if (island.classList.contains('open') && !e.target.closest('#island')) { island.classList.remove('open'); island.setAttribute('aria-expanded', false); } });
+
+  /* ---- clock + status bar ---- */
   const dateEl = $('#date'), timeEl = $('#time');
   let clockOverride = false;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const p2 = n => String(n).padStart(2, '0');
   function tick() {
-    const d = new Date();
-    dateEl.textContent = cap(new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d));
-    if (!clockOverride) timeEl.innerHTML = '<button type="button" id="clock-btn" aria-label="Vrijeme">' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</button>';
+    const d = new Date(), hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+    const ds = cap(new Intl.DateTimeFormat('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }).format(d));
+    dateEl.textContent = ds;
+    $('#st-time').textContent = hm; $('#sl-t').textContent = hm; $('#sl-d').textContent = ds;
+    if (!clockOverride) timeEl.innerHTML = '<button type="button" id="clock-btn" aria-label="Vrijeme">' + hm + '</button>';
+    const cal = $('#cal-day'); if (cal) { cal.textContent = d.getDate(); $('#cal-wd').textContent = new Intl.DateTimeFormat('hr-HR', { weekday: 'short' }).format(d).toUpperCase(); }
+    const h = (d.getHours() % 12) * 30 + d.getMinutes() / 2, m = d.getMinutes() * 6;
+    const hh = $('#clk-h'), mm = $('#clk-m'); if (hh) { hh.setAttribute('transform', 'rotate(' + h + ' 30 30)'); mm.setAttribute('transform', 'rotate(' + m + ' 30 30)'); }
   }
-  tick(); setInterval(tick, 1000);
   let taps = 0, tapT = 0;
   timeEl.addEventListener('click', e => {
     if (!e.target.closest('#clock-btn')) return;
     taps++; clearTimeout(tapT); tapT = setTimeout(() => { taps = 0; }, 700);
     if (taps >= 3) {
       taps = 0; clockOverride = true;
-      timeEl.innerHTML = '<svg aria-hidden="true"><use href="#logo-word"/></svg>';
+      timeEl.innerHTML = '<svg aria-hidden="true" viewBox="-2.52 -1.5 209.94 105.89"><use href="#logo-word"/></svg>';
       discover('clock'); setTimeout(() => { clockOverride = false; tick(); }, 3200);
     }
   });
+  function syncStatus() {
+    $('#st-plane').hidden = !st.air; $('#st-sig').hidden = st.air || !st.cel; $('#st-wifi').hidden = st.air ? true : !st.wifi;
+    $('#st-moon').hidden = !st.focus; $('#st-bell').hidden = !st.silent;
+    $('#batfill').style.background = st.lp ? '#ffd60a' : '#ff453a';
+    $('#bat').setAttribute('aria-pressed', st.lp);
+    phone.style.setProperty('--gs', st.lp ? .85 : 0);
+    const set = (id, on) => { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
+    set('#c-air', st.air); set('#c-cel', st.cel && !st.air); set('#c-wifi', st.wifi && !st.air); set('#c-bt', st.bt);
+    set('#c-lp', st.lp); $('#c-lp').classList.add('y'); set('#c-silent', st.silent); set('#c-focus', st.focus); $('#c-focus').classList.add('p');
+    set('#c-torch', torch.classList.contains('on'));
+    $('#sw-act').style.translate = st.silent ? '2px 0' : '';
+  }
 
-  /* notifications */
-  const X = '<svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
+  /* ---- notifications ---- */
+  const NOTIFS = [
+    { app: 'Feed', c: ['#ff6b81', '#e63a5a'], i: 'heart', b: 'marko.k, ana i još 45 drugih su ti lajkali objavu.', when: 'sad' },
+    { app: 'Stories', c: ['#a87bff', '#6d47e6'], i: 'ring', b: 'marko.k je objavio story.', when: '2 min' },
+    { app: 'Screen Time', c: ['#ffb340', '#f08400'], i: 'hour', b: 'Tvoj tjedni izvještaj je spreman. Prosječno 7 h 42 min dnevno, 31% više nego prošli tjedan.', when: '5 min' },
+    { app: 'Streak', c: ['#ff8a3d', '#f04e00'], i: 'flame', b: 'Tvoj niz od 312 dana nestaje za 1 sat!', when: '12 min' },
+    { app: 'Clips', c: ['#34d3e6', '#0a9fc0'], i: 'play', b: 'Netko raspakirava paket. 3,1 mil. pogleda.', when: '18 min' },
+    { app: 'Mail', c: ['#4aa3ff', '#1c6ef2'], i: 'mail', b: 'Rasprodaja završava večeras u ponoć. 1.843 nepročitane poruke.', when: '1 h' },
+    { app: 'Mama', c: ['#5be07a', '#1fb83d'], i: 'chat', b: 'Jesi živ? Nazovi me kad možeš.', when: '1 h', mama: true },
+    { app: 'Podsjetnik', c: ['#ff6a5f', '#e5382b'], i: 'bell', b: 'Izaći van', when: '3 h' }
+  ];
   function card(n) {
     const li = document.createElement('li');
-    li.innerHTML = '<div class="n" tabindex="0" role="group" aria-label="' + n.app + ': ' + n.t + '">' +
-      '<div class="ic" style="background:' + n.c + '"><svg aria-hidden="true"><use href="#i-' + n.i + '"/></svg></div>' +
-      '<div class="tx"><div class="app"><span>' + n.app + '</span><span>' + n.when + '</span></div><p class="t">' + n.t + '</p><p class="b">' + n.b + '</p></div>' +
-      '<button class="x" type="button" aria-label="Obriši obavijest">' + X + '</button></div>';
+    li.innerHTML = '<div class="acts"><button class="opt" type="button">Opcije</button><button class="clr" type="button">Očisti</button></div>' +
+      '<div class="n" tabindex="0" role="group" aria-label="' + n.app + ': ' + n.b + '">' +
+      '<div class="ic" style="background:linear-gradient(180deg,' + n.c[0] + ',' + n.c[1] + ')"><svg aria-hidden="true"><use href="#i-' + n.i + '"/></svg></div>' +
+      '<div class="tx"><div class="hd"><p class="t">' + n.app + '</p><time>' + n.when + '</time></div><p class="b">' + n.b + '</p></div></div>';
     li._mama = !!n.mama; return li;
   }
-  function fill() { list.innerHTML = ''; NOTIFS.forEach(n => list.appendChild(card(n))); }
-  function dismiss(li, dir) {
-    if (li._gone) return; li._gone = true;
-    const c = li.firstElementChild;
+  function fill() { list.innerHTML = ''; NOTIFS.forEach(n => list.appendChild(card(n))); nhead.hidden = false; }
+  function dismiss(li) {
+    if (li._gone) return; li._gone = true; haptic(10);
+    const c = li.querySelector('.n');
     if (reduce) { li.remove(); check(); return; }
-    c.classList.remove('drag'); c.style.translate = (dir * 118) + '% 0'; c.style.opacity = 0;
+    c.classList.remove('drag'); c.style.translate = '-115% 0'; c.style.opacity = 0;
     setTimeout(() => { li.classList.add('collapse'); setTimeout(() => { li.remove(); check(); }, 300); }, 230);
   }
   function check() {
-    clearBtn.hidden = list.children.length === 0;
     if (list.children.length === 0 && finalEl.hidden) showFinal();
   }
   function showFinal() {
-    screen.classList.add('cleared');
-    setTimeout(() => { finalEl.hidden = false; finalEl.classList.remove('in'); void finalEl.offsetWidth; finalEl.classList.add('in'); if (fine) $('#email').focus({ preventScroll: true }); }, reduce ? 0 : 450);
+    nhead.hidden = true; lockscreen.classList.add('screen-cleared');
+    setTimeout(() => {
+      finalEl.hidden = false; finalEl.classList.remove('in'); void finalEl.offsetWidth; finalEl.classList.add('in');
+      islandFlash(ISV('x-chk'), 'Sve čisto', 1700);
+      const em = $('#final-form .em'); if (fine && em && st.view === 'lock') em.focus({ preventScroll: true });
+    }, reduce ? 0 : 450);
   }
+  let cbT = 0;
   clearBtn.addEventListener('click', () => {
-    [...list.children].forEach((li, i) => setTimeout(() => dismiss(li, i % 2 ? 1 : -1), reduce ? 0 : i * 70));
+    if (!clearBtn.classList.contains('open')) { clearBtn.classList.add('open'); clearTimeout(cbT); cbT = setTimeout(() => clearBtn.classList.remove('open'), 3000); return; }
+    clearBtn.classList.remove('open');
+    [...list.children].forEach((li, i) => setTimeout(() => dismiss(li), reduce ? 0 : i * 70));
   });
 
-  /* swipe to dismiss */
+  /* swipe left: reveal Opcije / Očisti, or throw away */
   let sw = null;
+  const closeOthers = keep => $$('li.open', list).forEach(li => { if (li !== keep) closeRow(li); });
+  function closeRow(li) { li.classList.remove('open'); const c = li.querySelector('.n'); c.style.translate = ''; setTimeout(() => { if (!li.classList.contains('open')) li.classList.remove('reveal'); }, 320); }
   list.addEventListener('pointerdown', e => {
-    if (e.target.closest('.x')) return;
-    const c = e.target.closest('.n'); if (!c || sw) return;
-    sw = { c, li: c.parentNode, id: e.pointerId, x0: e.clientX, t0: performance.now(), dx: 0, moved: false };
+    if (e.target.closest('.acts') || sw) return;
+    const c = e.target.closest('.n'); if (!c) return;
+    const li = c.parentNode; closeOthers(li);
+    sw = { c, li, id: e.pointerId, x0: e.clientX, t0: performance.now(), base: li.classList.contains('open') ? -156 : 0, x: 0, moved: false };
+    c.classList.add('press');
     try { c.setPointerCapture(e.pointerId); } catch (_) {}
   });
   list.addEventListener('pointermove', e => {
     if (!sw || e.pointerId !== sw.id) return;
-    sw.dx = e.clientX - sw.x0;
-    if (Math.abs(sw.dx) > 6) { sw.moved = true; sw.c.classList.add('drag'); }
-    if (sw.moved) { sw.c.style.translate = sw.dx + 'px 0'; sw.c.style.opacity = 1 - Math.min(.6, Math.abs(sw.dx) / 320); }
+    const dx = (e.clientX - sw.x0) / S();
+    if (Math.abs(dx) > 6) { sw.moved = true; sw.c.classList.add('drag'); sw.c.classList.remove('press'); sw.li.classList.add('reveal'); }
+    if (sw.moved) { sw.x = Math.min(0, Math.max(-420, sw.base + dx)); sw.c.style.translate = sw.x + 'px 0'; }
   });
   function endSwipe(e) {
     if (!sw || (e && e.pointerId !== sw.id)) return;
-    const s = sw; sw = null; s.c.classList.remove('drag');
-    const v = Math.abs(s.dx) / Math.max(1, performance.now() - s.t0);
-    if (s.moved && (Math.abs(s.dx) > 90 || v > .6)) { dismiss(s.li, s.dx > 0 ? 1 : -1); return; }
-    s.c.style.translate = ''; s.c.style.opacity = '';
-    if (!s.moved && s.li._mama) mama(s.li);
+    const s = sw; sw = null; s.c.classList.remove('drag', 'press');
+    const v = (s.x - s.base) / Math.max(1, performance.now() - s.t0);
+    if (s.moved) {
+      if (s.x < -210 || (v < -.9 && s.x < -60)) { dismiss(s.li); return; }
+      if (s.x < -70) { s.li.classList.add('open'); s.c.style.translate = '-156px 0'; haptic(6); return; }
+      closeRow(s.li); return;
+    }
+    if (s.li.classList.contains('open')) { closeRow(s.li); return; }
+    if (s.li._mama) mama(s.li); else haptic(5);
   }
   list.addEventListener('pointerup', endSwipe); list.addEventListener('pointercancel', endSwipe);
-  list.addEventListener('click', e => { const b = e.target.closest('.x'); if (b) dismiss(b.closest('li'), 1); });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('.acts button'); if (!b) return;
+    const li = b.closest('li'); if (b.classList.contains('clr')) dismiss(li); else closeRow(li);
+  });
   list.addEventListener('keydown', e => {
     const c = e.target.closest && e.target.closest('.n'); if (!c || e.target !== c) return;
-    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(c.parentNode, 1); }
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dismiss(c.parentNode); }
     if ((e.key === 'Enter' || e.key === ' ') && c.parentNode._mama) { e.preventDefault(); mama(c.parentNode); }
   });
-
-  /* hidden: tap Mama */
   function mama(li) {
     if (li._replied) return; li._replied = true;
     const tx = li.querySelector('.tx'), r = document.createElement('p'); r.className = 'rep'; r.textContent = 'Živ sam, mama. Čekam drop.'; tx.appendChild(r);
     discover('mama');
   }
 
-  /* hidden: lock icon refills the noise */
-  $('#lock').addEventListener('click', () => {
+  /* lock icon: refill the noise */
+  const lockBtn = $('#lock');
+  lockBtn.addEventListener('click', () => {
+    if (st.busy) return;
     if (!list.children.length || !finalEl.hidden) {
-      finalEl.hidden = true; screen.classList.remove('cleared'); fill(); clearBtn.hidden = false; discover('refill');
-    }
+      finalEl.hidden = true; lockscreen.classList.remove('screen-cleared'); fill(); discover('refill');
+    } else { haptic(6); }
   });
 
-  /* hidden: battery = low power mode (the colour drains out) */
-  const bat = $('#bat');
-  bat.addEventListener('click', () => {
-    const on = screen.classList.toggle('lp'); bat.setAttribute('aria-pressed', on);
-    $('#batfill').setAttribute('fill', on ? '#ffd60a' : '#ff453a');
-    if (on) discover('lowpower');
-  });
-
-  /* hidden: camera says no */
-  $('#cam').addEventListener('click', () => {
-    say('Kamera je isključena. Ovo ide na papir.');
-    if (!reduce) { phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake'); }
-    discover('camera');
-  });
-
-  /* hidden: flashlight reveals words in the dark */
+  /* ---- torch ---- */
   const torch = $('#torch'), tbtn = $('#torch-btn');
   function setTorch(on) {
     torch.classList.toggle('on', on); tbtn.setAttribute('aria-pressed', on); torch.setAttribute('aria-hidden', !on);
-    if (on) discover('torch');
+    if (on) discover('torch'); syncStatus();
   }
   tbtn.addEventListener('click', () => setTorch(!torch.classList.contains('on')));
   function aim(e) {
-    const r = torch.getBoundingClientRect();
-    torch.style.setProperty('--tx', (e.clientX - r.left) + 'px'); torch.style.setProperty('--ty', (e.clientY - r.top) + 'px');
+    const r = torch.getBoundingClientRect(), k = r.width / torch.offsetWidth || 1;
+    torch.style.setProperty('--tx', ((e.clientX - r.left) / k) + 'px'); torch.style.setProperty('--ty', ((e.clientY - r.top) / k) + 'px');
   }
   torch.addEventListener('pointermove', aim); torch.addEventListener('pointerdown', aim);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && torch.classList.contains('on')) setTorch(false); });
 
-  /* hidden: konami = stickers */
+  /* ---- camera ---- */
+  const camui = $('#camui');
+  function openCam() { if (st.asleep) return; camui.classList.add('on'); camui.dataset.from = st.view; }
+  function closeCam() { camui.classList.remove('on'); }
+  $('#cam').addEventListener('click', openCam); $('#cam-x').addEventListener('click', closeCam);
+  $('#shut').addEventListener('click', () => {
+    const f = $('#flashw'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    haptic(15); discover('camera'); say('Kamera je isključena. Ovo ide na papir.'); shake();
+  });
+
+  /* ---- battery / low power ---- */
+  function setLP(on) {
+    st.lp = on; syncStatus();
+    $('#wbr').setAttribute('stroke', on ? '#ffd60a' : '#ff453a');
+    islandFlash(ISV('x-batt', on ? '#ffd60a' : '#fff'), on ? 'Štednja baterije' : 'Štednja isključena');
+    if (on) discover('lowpower');
+  }
+  $('#bat').addEventListener('click', () => setLP(!st.lp));
+  $('#w-bt').addEventListener('click', () => setLP(!st.lp));
+  $('#c-lp').addEventListener('click', () => setLP(!st.lp));
+
+  /* ---- widgets ---- */
+  let fahr = false;
+  $('#w-wx').addEventListener('click', () => { fahr = !fahr; $('#wx').textContent = fahr ? '57°' : '14°'; discover('widget'); haptic(6); });
+  let streak = 312;
+  $('#w-st').addEventListener('click', () => {
+    streak++; $('#stn').textContent = streak; $('#stc').style.strokeDashoffset = Math.max(0, 30 - (streak - 312) * 6);
+    discover('widget'); haptic(6);
+    if (streak === 318) say('Dosta. Streak od 318 dana je dovoljan.');
+  });
+
+  /* ---- control centre ---- */
+  let pd = null;
+  const cc = $('#cc');
+  function openCC() { if (st.asleep) return; cc.classList.add('open'); syncStatus(); discover('control'); }
+  function closeCC() { cc.classList.remove('open'); }
+  $('#st-cl').addEventListener('click', () => { if (pd && pd.done) { pd = null; return; } cc.classList.contains('open') ? closeCC() : openCC(); });
+  cc.addEventListener('pointerdown', e => { if (e.target === cc || e.target.classList.contains('ccg')) closeCC(); });
+  const flip = (k, label) => () => { st[k] = !st[k]; syncStatus(); haptic(8); islandFlash(ISV('x-' + (k === 'air' ? 'plane2' : 'wifi2')), label + (st[k] ? ' uklj.' : ' isklj.')); if (k === 'air' && st.air) discover('airplane'); };
+  $('#c-air').addEventListener('click', flip('air', 'Zrakoplov'));
+  $('#c-cel').addEventListener('click', flip('cel', 'Mobilni podaci'));
+  $('#c-wifi').addEventListener('click', flip('wifi', 'Wi-Fi'));
+  $('#c-bt').addEventListener('click', () => { st.bt = !st.bt; syncStatus(); haptic(8); });
+  $('#c-silent').addEventListener('click', () => setSilent(!st.silent));
+  $('#c-focus').addEventListener('click', () => {
+    st.focus = !st.focus; syncStatus(); haptic(8);
+    islandFlash(ISV('x-moon', '#8e8cff'), st.focus ? 'Ne ometaj' : 'Fokus isključen');
+    if (st.focus) { say('Ne ometaj: samo drop smije ometati.'); discover('focus'); }
+  });
+  $('#c-torch').addEventListener('click', () => { closeCC(); if (st.view === 'lock') setTorch(!torch.classList.contains('on')); else say('Svjetiljka radi samo na zaključanom zaslonu.'); });
+  $('#c-cam').addEventListener('click', () => { closeCC(); openCam(); });
+  let playing = false;
+  $('#c-play').addEventListener('click', () => {
+    playing = !playing; $('#c-play svg use').setAttribute('href', playing ? '#x-pause' : '#x-play'); discover('player');
+    if (playing) { say('Nema zvuka. Ovo je papir.'); setTimeout(() => { playing = false; $('#c-play svg use').setAttribute('href', '#x-play'); }, 1800); }
+  });
+  function slider(el, init, cb) {
+    const fillEl = $('i', el); let drag = false;
+    const set = v => { v = Math.max(0, Math.min(1, v)); fillEl.style.height = (v * 100) + '%'; cb(v); };
+    const at = e => { const r = el.getBoundingClientRect(); set(1 - (e.clientY - r.top) / r.height); };
+    el.addEventListener('pointerdown', e => { drag = true; el.setPointerCapture(e.pointerId); at(e); });
+    el.addEventListener('pointermove', e => { if (drag) at(e); });
+    el.addEventListener('pointerup', () => { drag = false; });
+    el.addEventListener('keydown', e => { const cur = parseFloat(fillEl.style.height) / 100; if (e.key === 'ArrowUp') set(cur + .1); if (e.key === 'ArrowDown') set(cur - .1); });
+    set(init);
+  }
+  slider($('#c-br'), 1, v => { st.br = .3 + .7 * v; phone.style.setProperty('--br', st.br.toFixed(2)); if (v < .02) discover('dark'); });
+  slider($('#c-vol'), .5, v => { st.vol = v; });
+
+  /* ---- hardware buttons ---- */
+  function setSilent(on) {
+    st.silent = on; syncStatus(); haptic([12, 40, 12]);
+    islandFlash(ISV('x-bell-off'), on ? 'Tihi način' : 'Zvono');
+    if (on) discover('silent');
+    flips++; clearTimeout(flipT); flipT = setTimeout(() => { flips = 0; }, 2500);
+    if (flips >= 6) { flips = 0; say('Dosta s tim prekidačem.'); discover('flipper'); }
+  }
+  let flips = 0, flipT = 0;
+  $('#sw-act').addEventListener('click', () => setSilent(!st.silent));
+  let hudT = 0;
+  function hud(d) {
+    st.vol = Math.max(0, Math.min(1, st.vol + d)); const h = $('#hud'); $('i', h).style.height = (st.vol * 100) + '%';
+    h.classList.add('show'); clearTimeout(hudT); hudT = setTimeout(() => h.classList.remove('show'), 1200);
+    if (st.vol >= 1 && d > 0) discover('loud');
+  }
+  $('#sw-vup').addEventListener('click', () => hud(.0625)); $('#sw-vdn').addEventListener('click', () => hud(-.0625));
+  const sleepEl = $('#sleep');
+  function sleepNow(on) {
+    st.asleep = on; sleepEl.classList.toggle('on', on); sleepEl.setAttribute('aria-hidden', !on);
+    if (on) { closeCC(); discover('sleep'); } else { haptic(6); }
+  }
+  $('#sw-pwr').addEventListener('click', () => {
+    if (st.asleep) { sleepNow(false); return; }
+    if (st.view !== 'lock') { lockPhone(); return; }
+    sleepNow(true);
+  });
+  sleepEl.addEventListener('click', () => sleepNow(false));
+
+  /* ---- unlock / home / apps ---- */
+  const APPS = (() => {
+    const ic = (bg, inner) => '<svg viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="g' + bg[0].slice(1) + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + bg[0] + '"/><stop offset="1" stop-color="' + bg[1] + '"/></linearGradient></defs><rect width="60" height="60" fill="url(#g' + bg[0].slice(1) + ')"/>' + inner + '</svg>';
+    const petals = ['#f5c518', '#f5821f', '#ee3d48', '#c94fc4', '#5a64f0', '#2eaadc', '#3cc46e', '#a3d639'].map((c, i) => '<ellipse cx="30" cy="19" rx="7.5" ry="11" transform="rotate(' + (i * 45) + ' 30 30)" fill="' + c + '" opacity=".8"/>').join('');
+    const ticks = [...Array(12)].map((_, i) => '<rect x="29.4" y="9" width="1.2" height="' + (i % 3 ? 2.2 : 4) + '" fill="#000" transform="rotate(' + (i * 30) + ' 30 30)"/>').join('');
+    return {
+      cal: { n: 'Kalendar', msg: 'Sljedeći događaj: prvi drop. Datum još nije poznat.', svg: ic(['#fff', '#fff'], '<text id="cal-wd" x="30" y="17" text-anchor="middle" font-size="10" font-weight="600" fill="#ff3b30" font-family="-apple-system,Franklin,Arial">PET</text><text id="cal-day" x="30" y="46" text-anchor="middle" font-size="31" font-weight="300" fill="#000" font-family="-apple-system,Franklin,Arial">11</text>') },
+      photos: { n: 'Fotografije', msg: 'Nema novih fotografija. Najbolje stvari su na papiru.', svg: ic(['#fff', '#fff'], petals) },
+      camera: { n: 'Kamera', cam: true, svg: ic(['#d4d4d9', '#8e8e93'], '<rect x="10" y="19" width="40" height="27" rx="6" fill="#2c2c2e"/><rect x="20" y="15" width="14" height="6" rx="2" fill="#2c2c2e"/><circle cx="30" cy="32.5" r="9" fill="#111" stroke="#6c6c72" stroke-width="2"/><circle cx="30" cy="32.5" r="4.5" fill="#1d2a44"/>') },
+      mail: { n: 'Mail', msg: '1.843 nepročitane poruke. Nećemo.', svg: ic(['#4aa3ff', '#1c6ef2'], '<rect x="11" y="17" width="38" height="27" rx="4" fill="#fff"/><path d="M12 20l18 13 18-13" fill="none" stroke="#1c6ef2" stroke-width="2.4" stroke-linejoin="round"/>') },
+      maps: { n: 'Karte', msg: 'Najbliži drop: u tvom poštanskom sandučiću.', svg: ic(['#8fe08a', '#4aa8ee'], '<path d="M-5 50L40 5" stroke="#fff" stroke-width="7" opacity=".9"/><path d="M12 62L70 20" stroke="#ffe27a" stroke-width="5"/><circle cx="34" cy="26" r="9" fill="#ff3b30"/><circle cx="34" cy="26" r="3.5" fill="#fff"/>') },
+      clock: { n: 'Sat', msg: null, svg: ic(['#000', '#000'], '<circle cx="30" cy="30" r="25" fill="#fff"/>' + ticks + '<rect id="clk-h" x="29" y="16" width="2.4" height="15" rx="1.2" fill="#000"/><rect id="clk-m" x="29.3" y="10" width="1.8" height="21" rx=".9" fill="#000"/><circle cx="30" cy="30" r="2" fill="#ff9f0a"/>') },
+      weather: { n: 'Vrijeme', msg: '14°, vedro. Dobro za šetnju do kioska.', svg: ic(['#2f7fdc', '#7cc6f4'], '<circle cx="24" cy="24" r="10" fill="#ffd60a"/><ellipse cx="34" cy="38" rx="15" ry="9" fill="#fff"/><circle cx="26" cy="35" r="8" fill="#fff"/><circle cx="37" cy="33" r="9" fill="#fff"/>') },
+      notes: { n: 'Bilješke', msg: 'Kupiti: drop.', svg: ic(['#ffe066', '#ffd60a'], '<rect y="30" width="60" height="30" fill="#fff"/><path d="M8 40h44M8 49h44" stroke="#d9d9de" stroke-width="1.5"/><rect y="0" width="60" height="14" fill="#ffd60a"/>') },
+      settings: { n: 'Postavke', msg: 'Obavijesti za drop: uključene.', svg: ic(['#a0a0a6', '#636366'], '<circle cx="30" cy="30" r="17" fill="none" stroke="#e5e5ea" stroke-width="9" stroke-dasharray="6.6 6.6"/><circle cx="30" cy="30" r="13" fill="#c7c7cc"/><circle cx="30" cy="30" r="6" fill="#7a7a80"/>') },
+      calc: { n: 'Kalkulator', msg: 'Zbroj dropova: 0 + 1.', svg: ic(['#3a3a3c', '#1c1c1e'], '<g fill="#a5a5a5"><rect x="9" y="11" width="10" height="10" rx="3"/><rect x="25" y="11" width="10" height="10" rx="3"/><rect x="9" y="27" width="10" height="10" rx="3"/><rect x="25" y="27" width="10" height="10" rx="3"/></g><g fill="#ff9f0a"><rect x="41" y="11" width="10" height="10" rx="3"/><rect x="41" y="27" width="10" height="10" rx="3"/><rect x="41" y="43" width="10" height="10" rx="3"/></g><rect x="9" y="43" width="26" height="10" rx="5" fill="#a5a5a5"/>') },
+      phone: { n: 'Telefon', call: true, svg: ic(['#5be07a', '#1fb83d'], '<svg x="14" y="14" width="32" height="32" viewBox="0 0 24 24"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>') },
+      web: { n: 'Internet', msg: 'Stranica se ne može otvoriti. Već si na njoj.', svg: ic(['#fff', '#e8f1ff'], '<circle cx="30" cy="30" r="21" fill="none" stroke="#0a84ff" stroke-width="3"/><path d="M30 12l6 18-6 18-6-18z" fill="#ff3b30"/><path d="M30 12l-6 18 6 18z" fill="#fff" stroke="#c7c7cc" stroke-width=".8"/>') },
+      msgs: { n: 'Poruke', msg: 'Mama: Jesi živ?', svg: ic(['#5be07a', '#1fb83d'], '<ellipse cx="30" cy="28" rx="19" ry="14.5" fill="#fff"/><path d="M15 41q1 6-5 9 9 1 14-5z" fill="#fff"/>') },
+      music: { n: 'Glazba', msg: 'Nema zvuka. Ovo je papir.', svg: ic(['#ff6a8a', '#e0245e'], '<path d="M25 18v21a6 6 0 1 1-3-5V16l19-4v22a6 6 0 1 1-3-5V17z" fill="#fff"/>') },
+      drop: { n: 'drop', drop: true, svg: '<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#5cbbe7"/><svg x="17" y="12" width="26" height="36" viewBox="0 0 195 247"><use href="#logo-mono" fill="#fff"/></svg></svg>' }
+    };
+  })();
+  const GRID = ['cal', 'photos', 'camera', 'mail', 'maps', 'clock', 'weather', 'notes', 'settings', 'calc', 'drop'], DOCK = ['phone', 'web', 'msgs', 'music'];
+  function appEl(id) {
+    const a = APPS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'app'; b.dataset.id = id;
+    b.innerHTML = '<span class="minus" aria-label="Izbriši ' + a.n + '"></span><span class="ico">' + a.svg + '</span>' + (id === 'phone' || (id === 'web') || id === 'msgs' || id === 'music' ? '' : '<span class="lb">' + a.n + '</span>') + (id === 'drop' && !st.done ? '<span class="badge">1</span>' : '');
+    return b;
+  }
+  const gridEl = $('#grid'), dockEl = $('#dock');
+  GRID.forEach(id => gridEl.appendChild(appEl(id))); DOCK.forEach(id => dockEl.appendChild(appEl(id)));
+
+  const lockIco = $('#lock');
+  async function unlock() {
+    if (st.view !== 'lock' || st.busy || st.asleep) return;
+    st.busy = true; setTorch(false); closeCC(); closeCam();
+    lockIco.dataset.s = 'scan'; await sleep(reduce ? 50 : 900);
+    lockIco.dataset.s = 'open'; haptic(12); await sleep(reduce ? 0 : 220);
+    st.view = 'home'; lockscreen.classList.add('up'); home.classList.add('on'); discover('unlock');
+    await sleep(reduce ? 0 : 500); lockIco.dataset.s = 'lock'; st.busy = false;
+  }
+  function lockPhone() {
+    closeApp(true); closeCC(); closeCam(); endCall(true); exitJig();
+    st.view = 'lock'; lockscreen.classList.remove('up'); home.classList.remove('on');
+  }
+  hzone.addEventListener('pointerdown', e => { hzone._y = e.clientY; hzone._t = performance.now(); hzone.setPointerCapture(e.pointerId); });
+  hzone.addEventListener('pointerup', e => {
+    const dy = (hzone._y - e.clientY) / S();
+    if (dy > 40 || Math.abs(dy) < 6) homeGesture();
+  });
+  hzone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); homeGesture(); } });
+  function homeGesture() {
+    if (st.asleep) return;
+    if (camui.classList.contains('on')) { closeCam(); return; }
+    if (cc.classList.contains('open')) { closeCC(); return; }
+    if (st.view === 'lock') unlock(); else if (st.view === 'app') closeApp(); else if (jig) exitJig();
+  }
+  /* pull down from the top right for control centre */
+  $('#st-cl').addEventListener('pointerdown', e => { pd = { y: e.clientY, id: e.pointerId }; });
+  addEventListener('pointerup', e => { if (pd && !pd.done && e.pointerId === pd.id && (e.clientY - pd.y) / S() > 40 && !cc.classList.contains('open')) { openCC(); pd.done = true; } else if (pd && !pd.done) pd = null; });
+
+  /* app interactions */
+  let jig = false, pressT = 0, pressed = false;
+  function enterJig() { jig = true; pressed = true; home.classList.add('jig'); $('#jdone').hidden = false; haptic([10, 30, 10]); discover('jiggle'); }
+  function exitJig() { jig = false; home.classList.remove('jig'); $('#jdone').hidden = true; }
+  $('#jdone').addEventListener('click', exitJig);
+  home.addEventListener('pointerdown', e => {
+    const a = e.target.closest('.app'); pressed = false; if (!a || jig) return;
+    clearTimeout(pressT); pressT = setTimeout(enterJig, 650);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => home.addEventListener(ev, () => clearTimeout(pressT)));
+  home.addEventListener('click', async e => {
+    const a = e.target.closest('.app'); if (!a) return;
+    if (pressed) { pressed = false; return; }
+    const id = a.dataset.id, d = APPS[id];
+    if (e.target.closest('.minus')) return askDelete(a, id);
+    if (jig) return;
+    a.classList.remove('bump'); void a.offsetWidth; a.classList.add('bump'); haptic(6);
+    if (d.drop) return openApp();
+    if (d.cam) return openCam();
+    if (d.call) return startCall();
+    if (id === 'clock') { const t = new Date(); return say(p2(t.getHours()) + ':' + p2(t.getMinutes()) + '. Vrijeme je za papir.'); }
+    if (id === 'web' && st.air) return say('Nema veze. Isključi način rada u zrakoplovu.');
+    say(d.msg);
+  });
+  const al = $('#alerts');
+  function ask(title, msg, btns) {
+    return new Promise(res => {
+      $('#al-t').textContent = title; $('#al-m').textContent = msg; const box = $('#al-b'); box.innerHTML = '';
+      btns.forEach((b, i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = b.t; if (b.red) x.className = 'red'; x.addEventListener('click', () => { al.classList.remove('on'); res(i); }); box.appendChild(x); });
+      al.classList.add('on');
+    });
+  }
+  async function askDelete(a, id) {
+    const d = APPS[id];
+    const r = await ask('Izbrisati „' + d.n + '”?', 'Brisanjem ove aplikacije izbrisat će se i njezini podaci.', [{ t: 'Obriši aplikaciju', red: true }, { t: 'Odustani' }]);
+    if (r !== 0) return;
+    if (id === 'drop') { haptic([20, 40, 20]); shake(); say('Ne ide. Prvo se prijavi.'); discover('delete'); return; }
+    a.classList.add('gone'); haptic(10);
+    setTimeout(() => {
+      a.remove();
+      if (!$$('.app', gridEl).some(x => x.dataset.id !== 'drop') && !$$('.app', dockEl).length) {}
+      if ($$('.app', home).every(x => x.dataset.id === 'drop')) { say('Sve je nestalo. Ostao je samo drop.'); discover('declutter'); }
+    }, 300);
+  }
+  const appv = $('#appv');
+  function openApp() { st.view = 'app'; appv.classList.add('on'); home.classList.add('dim'); const em = $('#app-form .em'); if (fine && em && !st.done) setTimeout(() => em.focus({ preventScroll: true }), 450); }
+  function closeApp(silent) { if (!appv.classList.contains('on')) return; appv.classList.remove('on'); home.classList.remove('dim'); if (!silent) st.view = 'home'; document.activeElement && document.activeElement.blur && document.activeElement.blur(); }
+
+  /* ---- phone call from Mama ---- */
+  const callEl = $('#call'); let callT = 0;
+  function startCall() { callEl.classList.add('on'); $('#call-s').textContent = 'mobitel…'; $('#call-t').textContent = ''; $('#c-acc').hidden = false; $('#c-dec').hidden = false; discover('call'); }
+  function endCall(now) { clearTimeout(callT); callEl.classList.remove('on'); }
+  $('#c-dec').addEventListener('click', () => { endCall(); say('Mama će nazvati ponovno.'); });
+  $('#c-acc').addEventListener('click', () => {
+    $('#c-acc').hidden = true; $('#call-s').textContent = '00:01'; $('#call-t').textContent = 'Samo provjeravam jesi li živ.';
+    discover('mama-call');
+    callT = setTimeout(() => { $('#call-s').textContent = '00:04'; $('#call-t').textContent = 'Dobro. Jedi nešto.'; callT = setTimeout(() => { endCall(); }, 1800); }, 2200);
+  });
+
+  /* ---- signup (shared by lock card and drop app) ---- */
+  const FORM = '<form class="rf" novalidate autocomplete="on"><label class="in"><span class="sr-only">E-mail adresa</span><input class="em" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="E-mail" required>' +
+    '<button class="go" type="submit" aria-label="Pošalji"><svg viewBox="0 0 24 24"><use href="#x-up"/></svg></button></label><input class="hp" name="hp_field" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"></form>' +
+    '<p class="ferr" role="alert" hidden></p><div class="fdone" role="status" hidden><svg viewBox="0 0 24 24"><use href="#x-chk"/></svg><span></span></div>';
+  const roots = ['#final-form', '#app-form'].map(s => { const r = $(s); r.innerHTML = FORM; return r; });
+  roots.forEach(root => {
+    const form = $('form', root), email = $('.em', root), hp = $('.hp', root), ferr = $('.ferr', root), go = $('.go', root);
+    const err = t => { ferr.textContent = t; ferr.hidden = false; };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = email.value.trim();
+      if (!validEmail(v)) { err('Upiši ispravnu e-mail adresu.'); email.focus(); return; }
+      if (st.air) { err('Nema veze. Isključi način rada u zrakoplovu.'); discover('offline'); haptic([10, 30, 10]); return; }
+      ferr.hidden = true; go.disabled = true; email.disabled = true;
+      const t0 = performance.now(); let ok = true;
+      if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
+      await sleep(Math.max(0, 900 - (performance.now() - t0)));
+      if (ok) signedUp(v); else { go.disabled = false; email.disabled = false; err('Nešto nije u redu. Pokušaj ponovno.'); }
+    });
+    email.addEventListener('input', () => { ferr.hidden = true; });
+  });
+  function signedUp(v) {
+    st.done = v; haptic([15, 40, 15]);
+    roots.forEach(r => { $('form', r).hidden = true; $('.ferr', r).hidden = true; $('.fdone span', r).textContent = v; $('.fdone', r).hidden = false; });
+    $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
+    $('#a-title').textContent = 'Zapisali smo te.'; $('#a-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
+    $$('.badge', home).forEach(b => b.remove());
+    islandFlash(ISV('x-chk', '#30d158'), 'Zapisano', 2200);
+    burst(16);
+  }
+
+  let rainT = 0;
+  function burst(n) {
+    clearTimeout(rainT); rain.style.transition = 'none'; rain.style.opacity = 1; rainStickers(rain, n);
+    rainT = setTimeout(() => { rain.style.transition = 'opacity 1s'; rain.style.opacity = 0; rainT = setTimeout(() => { rain.innerHTML = ''; }, 1100); }, 5200);
+  }
+  /* ---- konami ---- */
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let kpos = 0;
   addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (torch.classList.contains('on')) setTorch(false); else if (cc.classList.contains('open')) closeCC(); else if (camui.classList.contains('on')) closeCam(); }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     kpos = (k === KONAMI[kpos]) ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
-    if (kpos === KONAMI.length) { kpos = 0; rainStickers(rain, 34); discover('rain'); }
+    if (kpos === KONAMI.length) { kpos = 0; burst(34); discover('rain'); }
   });
 
-  /* signup = quick reply */
-  const form = $('#form'), email = $('#email'), hp = $('#hp-field'), ferr = $('#ferr');
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const v = email.value.trim();
-    if (!validEmail(v)) { ferr.textContent = 'Upiši ispravnu e-mail adresu.'; ferr.hidden = false; email.focus(); return; }
-    ferr.hidden = true; $('#go').disabled = true; email.disabled = true;
-    const t0 = performance.now(); let ok = true;
-    if (!hp.value) { try { await sendEmail(v); } catch (_) { ok = false; } }
-    await sleep(Math.max(0, 900 - (performance.now() - t0)));
-    if (ok) {
-      form.hidden = true; $('#f-title').textContent = 'Zapisali smo te.'; $('#f-body').textContent = 'Javit ćemo se kad se otvori prodaja.';
-      $('#fdone-t').textContent = v; $('#fdone').hidden = false; rainStickers(rain, 16);
-    } else { $('#go').disabled = false; email.disabled = false; ferr.textContent = 'Nešto nije u redu. Pokušaj ponovno.'; ferr.hidden = false; }
-  });
-  email.addEventListener('input', () => { ferr.hidden = true; });
-
-  fill();
+  tick(); setInterval(tick, 1000); syncStatus(); fill();
 })();
 </script>
 </body>

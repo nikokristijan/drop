@@ -1,9 +1,19 @@
 # drop – teaser stranica
 
-Jedna statična stranica u obliku zaključanog ekrana mobitela. Posjetitelj
-"očisti" obavijesti (Feed, Stories, Screen Time...) i na kraju ostane jedna:
-**"Prvi drop stiže uskoro."** s poljem za e-mail. Uz to je skriveno 7 tajni
-(baterija, svjetiljka, kamera, sat, Mama, ikona lokota, Konami kod).
+Jedna statična stranica: iPhone na crnoj pozadini (okvir, Dynamic Island, statusna traka,
+zaključani ekran s widgetima i obavijestima). Posjetitelj "očisti" obavijesti i na kraju ostane
+jedna: **"Prvi drop stiže uskoro."** s poljem za e-mail. Na mobitelu okvira nema, ekran je puni.
+
+Što radi: swipe ulijevo na obavijesti (Opcije / Očisti), ⓧ → "Očisti sve", povlačenje s dna
+otključava (Face ID animacija) na početni zaslon s aplikacijama, a aplikacija **drop** s
+bedžem "1" otvara istu prijavu. Control Center (klik na signal/wifi ili povlačenje
+s vrha) ima zrakoplovni način (bez veze prijava ne prolazi), svjetlinu, tihi način, štednju baterije...
+Tipke sa strane rade (tihi prekidač, glasnoća, uključivanje).
+
+Skrivene stvari (nigdje se ne broje): Dynamic Island, svjetiljka, kamera i okidač, baterija,
+widgeti, sat (3 klika), Mama (poruka i poziv iz Telefona), tipka za uključivanje, dugi pritisak
+na ikonu (jiggle mode + pokušaj brisanja drop aplikacije), Konami kod i još poneka.
+Pronađene se šalju uz e-mail u polju `secrets`.
 
 Nema build koraka, nema ovisnosti. Cijela stranica je `index.html` + `assets/`.
 
